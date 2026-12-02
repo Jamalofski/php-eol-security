@@ -24,7 +24,7 @@ The patch level 2 base, [51dc7cf](https://github.com/remicollet/php-src-security
 ### PHP 8.1.34 Patch Level 3 (8.1.34-pl3)
 
 Source: [remicollet/php-src-security@64a35bc](https://github.com/remicollet/php-src-security/commit/64a35bc319e15ab6a2670637bb125586d08537c1)
-(branch `PHP-8.1-security-backports`): 36 security fixes: the 24 of patch level 2 and the 12 of the php-src release of 2026-11-19 (8.2.36); plus the corrections of the backports that the review of patch level 2 flagged.
+(branch `PHP-8.1-security-backports`): 37 security fixes: the 25 of patch level 2 and the 12 of the php-src release of 2026-11-19 (8.2.36); plus the corrections of the backports that the review of patch level 2 flagged.
 Verification: [verification/8.1.md](verification/8.1.md), 56 commits: 3 adapted, 35 identical, 4 identical code, NEWS/tests differ, 2 no official commit, 10 no official commit, NEWS/tests only, 2 same changes, context differs.
 
 Remarks from the review:
@@ -55,7 +55,7 @@ Other fixes:
 ### PHP 8.1.34 Patch Level 2 (8.1.34-pl2)
 
 Source: [remicollet/php-src-security@ed316bc](https://github.com/remicollet/php-src-security/commit/ed316bc682381472fa0c530a799905a6ec4f7e71)
-(branch `PHP-8.1-security-backports`): 24 security fixes published by php-src since 8.1.34.
+(branch `PHP-8.1-security-backports`): 25 security fixes published by php-src since 8.1.34.
 Verification: [verification/8.1.md](verification/8.1.md), 35 commits: 2 adapted, 25 identical, 3 identical code, NEWS/tests differ, 4 no official commit, NEWS/tests only, 1 same changes, context differs.
 
 Remarks from the review (minor; none of them is a security issue):
@@ -80,6 +80,7 @@ Remarks from the review (minor; none of them is a security issue):
 | CVE-2026-9672 | - | GD: Upgrade libgd | 8.2.33 | [629e049](https://github.com/remicollet/php-src-security/commit/629e049847acec53b905b4aceba829a0c85f0995)<br>identical |
 | [GHSA-7qpv-r5mr-78m4](https://github.com/php/php-src/security/advisories/GHSA-7qpv-r5mr-78m4)<br>CVE-2026-17543 | high | PGSQL: SQL injection via E'...' backslash breakout | 8.2.33 | [eb0de30](https://github.com/remicollet/php-src-security/commit/eb0de306e0569f8b50065a42f13dd3e2b3729532)<br>identical |
 | [GHSA-vc5h-9ppw-p5f3](https://github.com/php/php-src/security/advisories/GHSA-vc5h-9ppw-p5f3)<br>CVE-2026-7260 | medium | Phar: Crash via recursive symlinks | 8.2.33 | [c84ffef](https://github.com/remicollet/php-src-security/commit/c84ffef248fddba29bde47847bd4cd06761e0aab)<br>identical |
+| [GHSA-7jrw-539f-x6vr](https://github.com/php/php-src/security/advisories/GHSA-7jrw-539f-x6vr)<br>CVE-2026-14355 | medium | OpenSSL: Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD | 8.2.32 | [95e9851](https://github.com/remicollet/php-src-security/commit/95e9851111d249e43948b76663cff1baeb5e758d)<br>identical code, NEWS/tests differ |
 | [GHSA-7qg2-v9fj-4mwv](https://github.com/php/php-src/security/advisories/GHSA-7qg2-v9fj-4mwv)<br>CVE-2026-6735 | medium | FPM: XSS within status endpoint | 8.2.31 | [cc2960e](https://github.com/remicollet/php-src-security/commit/cc2960e782eb5cc262d7bd572a7d18979a811954)<br>identical |
 | [GHSA-wm6j-2649-pv75](https://github.com/php/php-src/security/advisories/GHSA-wm6j-2649-pv75)<br>CVE-2026-7259 | low | MBString: Null pointer dereference in php_mb_check_encoding() via mb_ereg_search_init() | 8.2.31 | [785bcb5](https://github.com/remicollet/php-src-security/commit/785bcb5dd5980a4f3173ab0b80c70a5602bc9339)<br>identical |
 | [GHSA-w476-322c-wpvm](https://github.com/php/php-src/security/advisories/GHSA-w476-322c-wpvm)<br>CVE-2025-14179 | high | PDO_Firebird: SQL injection via NUL bytes in quoted strings | 8.2.31 | [4b0dd46](https://github.com/remicollet/php-src-security/commit/4b0dd469bbba7bf5f25f1a4f694aeb15c3515be4)<br>identical |
@@ -92,7 +93,6 @@ Remarks from the review (minor; none of them is a security issue):
 Other fixes listed in the NEWS of the branch:
 
 - Date: Fixed leak on double DatePeriod::__construct() call. (8.2.33)
-- OpenSSL: Fixed bug GH-22187 (Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD). (8.2.32)
 
 ### PHP 8.1.34 Patch Level 1 (8.1.34-pl1)
 
@@ -112,7 +112,7 @@ The patch level 2 base is the tag itself; the patch level 1 fix sits on the `PHP
 ### PHP 8.0.30 Patch Level 3 (8.0.30-pl3)
 
 Source: [remicollet/php-src-security@7171342](https://github.com/remicollet/php-src-security/commit/7171342a9f14026653a34e1cf6029ca46217ee19)
-(branch `PHP-8.0-security-backports`): 65 security fixes: the 53 of patch level 2 and the 12 of the php-src release of 2026-11-19 (8.2.36); plus the corrections of the backports that the review of patch level 2 flagged.
+(branch `PHP-8.0-security-backports`): 66 security fixes: the 54 of patch level 2 and the 12 of the php-src release of 2026-11-19 (8.2.36); plus the corrections of the backports that the review of patch level 2 flagged.
 Verification: [verification/8.0.md](verification/8.0.md), 117 commits: 26 adapted, 43 identical, 18 identical code, NEWS/tests differ, 4 no official commit, 22 no official commit, NEWS/tests only, 4 same changes, context differs.
 
 Remarks from the review:
@@ -146,7 +146,7 @@ Other fixes:
 ### PHP 8.0.30 Patch Level 2 (8.0.30-pl2)
 
 Source: [remicollet/php-src-security@975d905](https://github.com/remicollet/php-src-security/commit/975d905a1681c0708aa88b26b1a7985fcfa517c2)
-(branch `PHP-8.0-security-backports`): 53 security fixes published by php-src since 8.0.30.
+(branch `PHP-8.0-security-backports`): 54 security fixes published by php-src since 8.0.30.
 Verification: [verification/8.0.md](verification/8.0.md), 90 commits: 22 adapted, 38 identical, 15 identical code, NEWS/tests differ, 1 no official commit, 10 no official commit, NEWS/tests only, 4 same changes, context differs.
 
 Remarks from the review (minor; none of them is a security issue):
@@ -155,6 +155,7 @@ Remarks from the review (minor; none of them is a security issue):
 - GHSA-hrwm-9436-5mv3: when escaping fails, `php_pgsql_convert()` does not release the escaped string (a small request-scoped leak). Fixed on the branch since this patch level by [61b63dc](https://github.com/remicollet/php-src-security/commit/61b63dc3c6a0483b642bc4f6ea5f2b0a4886ccd3) ([remicollet/php-src-security#34](https://github.com/remicollet/php-src-security/pull/34)); it comes with patch level 3.
 - GHSA-3237-qqm7-mfv7: the backport brings `php_read_stream_all_chunks()` from 8.1, which changes how `getimagesize()` reads filtered streams.
 - GHSA-fpwc-w8rq-cr92 builds on the GH-11274 change, which makes 307/308 redirects keep the method and body, as 8.1 does.
+- Not applicable, the code it fixes is not in 8.0: GHSA-8xr5-qppj-gvwj (PDO quoter returning a `zend_string`, 8.1).
 
 | Advisory | Severity | Summary | From | Commit, verification |
 |---|---|---|---|---|
@@ -174,6 +175,7 @@ Remarks from the review (minor; none of them is a security issue):
 | CVE-2026-9672 | - | GD: Upgrade libgd | 8.2.33 | [3d3d3d5](https://github.com/remicollet/php-src-security/commit/3d3d3d57c590a498b0939e78df64a1a5dbac17bc)<br>identical |
 | [GHSA-7qpv-r5mr-78m4](https://github.com/php/php-src/security/advisories/GHSA-7qpv-r5mr-78m4)<br>CVE-2026-17543 | high | PGSQL: SQL injection via E'...' backslash breakout | 8.2.33 | [531196a](https://github.com/remicollet/php-src-security/commit/531196af8ccc43c26ca97aef27b0816e8b4e2f60)<br>adapted |
 | [GHSA-vc5h-9ppw-p5f3](https://github.com/php/php-src/security/advisories/GHSA-vc5h-9ppw-p5f3)<br>CVE-2026-7260 | medium | Phar: Crash via recursive symlinks | 8.2.33 | [9245860](https://github.com/remicollet/php-src-security/commit/92458605f7f88697973e1183b46296d4c9bf9c46)<br>identical code, NEWS/tests differ |
+| [GHSA-7jrw-539f-x6vr](https://github.com/php/php-src/security/advisories/GHSA-7jrw-539f-x6vr)<br>CVE-2026-14355 | medium | OpenSSL: Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD | 8.2.32 | [2a73e91](https://github.com/remicollet/php-src-security/commit/2a73e91a9f9136fbbfcc9177573b6af71e3d5dce)<br>identical code, NEWS/tests differ |
 | [GHSA-7qg2-v9fj-4mwv](https://github.com/php/php-src/security/advisories/GHSA-7qg2-v9fj-4mwv)<br>CVE-2026-6735 | medium | FPM: XSS within status endpoint | 8.2.31 | [62daef7](https://github.com/remicollet/php-src-security/commit/62daef7b73108ceda2545862cde0673f252ba2d2)<br>adapted |
 | [GHSA-wm6j-2649-pv75](https://github.com/php/php-src/security/advisories/GHSA-wm6j-2649-pv75)<br>CVE-2026-7259 | low | MBString: Null pointer dereference in php_mb_check_encoding() via mb_ereg_search_init() | 8.2.31 | [4ed31eb](https://github.com/remicollet/php-src-security/commit/4ed31ebb88b580446f2d70b760c29643fcfa0da5)<br>identical |
 | [GHSA-w476-322c-wpvm](https://github.com/php/php-src/security/advisories/GHSA-w476-322c-wpvm)<br>CVE-2025-14179 | high | PDO_Firebird: SQL injection via NUL bytes in quoted strings | 8.2.31 | [abf5a10](https://github.com/remicollet/php-src-security/commit/abf5a10618537332f63194f2cf72b019c592029c)<br>adapted |
@@ -215,7 +217,6 @@ Remarks from the review (minor; none of them is a security issue):
 Other fixes listed in the NEWS of the branch:
 
 - Date: Fixed leak on double DatePeriod::__construct() call. (8.2.33)
-- OpenSSL: Fixed bug GH-22187 (Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD). (8.2.32)
 
 ### PHP 8.0.30 Patch Level 1 (8.0.30-pl1)
 
@@ -235,7 +236,7 @@ The patch level 2 base is the tag itself; the patch level 1 fix sits on the `PHP
 ### PHP 7.4.33 Patch Level 3 (7.4.33-pl3)
 
 Source: [remicollet/php-src-security@34a45b9](https://github.com/remicollet/php-src-security/commit/34a45b97de556bf436ed41b9ae2e10004973b339)
-(branch `PHP-7.4-security-backports`): 70 security fixes: the 58 of patch level 2 and the 12 of the php-src release of 2026-11-19 (8.2.36); plus the corrections of the backports that the review of patch level 2 flagged.
+(branch `PHP-7.4-security-backports`): 71 security fixes: the 59 of patch level 2 and the 12 of the php-src release of 2026-11-19 (8.2.36); plus the corrections of the backports that the review of patch level 2 flagged.
 Verification: [verification/7.4.md](verification/7.4.md), 145 commits: 44 adapted, 33 identical, 15 identical code, NEWS/tests differ, 7 no official commit, 40 no official commit, NEWS/tests only, 6 same changes, context differs.
 
 Remarks from the review:
@@ -270,7 +271,7 @@ Other fixes:
 ### PHP 7.4.33 Patch Level 2 (7.4.33-pl2)
 
 Source: [remicollet/php-src-security@239d812](https://github.com/remicollet/php-src-security/commit/239d8122851d31a5e7350f77b32810e58d56c1f4)
-(branch `PHP-7.4-security-backports`): 58 security fixes published by php-src since 7.4.33.
+(branch `PHP-7.4-security-backports`): 59 security fixes published by php-src since 7.4.33.
 Verification: [verification/7.4.md](verification/7.4.md), 113 commits: 38 adapted, 30 identical, 13 identical code, NEWS/tests differ, 3 no official commit, 23 no official commit, NEWS/tests only, 6 same changes, context differs.
 
 Remarks from the review (minor; none of them is a security issue):
@@ -282,6 +283,7 @@ Remarks from the review (minor; none of them is a security issue):
 - GHSA-3237-qqm7-mfv7: the backport brings `php_read_stream_all_chunks()` from 8.1, which changes how `getimagesize()` reads filtered streams.
 - GHSA-v8xr-gpvj-cx9g: the backport also brings the 8.0 transfer-encoding cleanup of bug #80256.
 - GHSA-fpwc-w8rq-cr92 builds on the GH-11274 change, which makes 307/308 redirects keep the method and body, as 8.1 does.
+- Not applicable, the code they fix is not in 7.4: GHSA-w476-322c-wpvm (query preprocessing of PDO_Firebird, 8.0), GHSA-wm6j-2649-pv75 (mbfl encoding cached by the mbregex functions, 8.0) and GHSA-8xr5-qppj-gvwj (PDO quoter returning a `zend_string`, 8.1).
 
 | Advisory | Severity | Summary | From | Commit, verification |
 |---|---|---|---|---|
@@ -301,6 +303,7 @@ Remarks from the review (minor; none of them is a security issue):
 | CVE-2026-9672 | - | GD: Upgrade libgd | 8.2.33 | [e9413a5](https://github.com/remicollet/php-src-security/commit/e9413a553a530244e46f913d23f6843c25f89d8b)<br>identical |
 | [GHSA-7qpv-r5mr-78m4](https://github.com/php/php-src/security/advisories/GHSA-7qpv-r5mr-78m4)<br>CVE-2026-17543 | high | PGSQL: SQL injection via E'...' backslash breakout | 8.2.33 | [6a80d9d](https://github.com/remicollet/php-src-security/commit/6a80d9d36a5ea210ea6cc411864c08c71f7417ec)<br>adapted |
 | [GHSA-vc5h-9ppw-p5f3](https://github.com/php/php-src/security/advisories/GHSA-vc5h-9ppw-p5f3)<br>CVE-2026-7260 | medium | Phar: Crash via recursive symlinks | 8.2.33 | [6982130](https://github.com/remicollet/php-src-security/commit/69821305b4c6ffba4c58e84105d64f4c540dc5cf)<br>identical code, NEWS/tests differ |
+| [GHSA-7jrw-539f-x6vr](https://github.com/php/php-src/security/advisories/GHSA-7jrw-539f-x6vr)<br>CVE-2026-14355 | medium | OpenSSL: Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD | 8.2.32 | [e058b01](https://github.com/remicollet/php-src-security/commit/e058b01e1bd23421a425cffae9f458b0fa8db222)<br>adapted |
 | [GHSA-7qg2-v9fj-4mwv](https://github.com/php/php-src/security/advisories/GHSA-7qg2-v9fj-4mwv)<br>CVE-2026-6735 | medium | FPM: XSS within status endpoint | 8.2.31 | [aeaf48c](https://github.com/remicollet/php-src-security/commit/aeaf48ca0bceba42b9595dff30d9e96029c54613)<br>adapted |
 | [GHSA-85c2-q967-79q5](https://github.com/php/php-src/security/advisories/GHSA-85c2-q967-79q5)<br>CVE-2026-6722 | high | SOAP: Stale SOAP_GLOBAL(ref_map) pointer with Apache Map | 8.2.31 | [6c4b67c](https://github.com/remicollet/php-src-security/commit/6c4b67ca091afea4f436202d7f9db38a129106dc)<br>identical |
 | [GHSA-m33r-qmcv-p97q](https://github.com/php/php-src/security/advisories/GHSA-m33r-qmcv-p97q)<br>CVE-2026-7261 | medium | SOAP: Use-after-free after header parsing failure with SOAP_PERSISTENCE_SESSION | 8.2.31 | [dd14d36](https://github.com/remicollet/php-src-security/commit/dd14d36e31dd99b7589f917924840fe4f46ca022)<br>same changes, context differs |
@@ -347,7 +350,6 @@ Remarks from the review (minor; none of them is a security issue):
 Other fixes listed in the NEWS of the branch:
 
 - Date: Fixed leak on double DatePeriod::__construct() call. (8.2.33)
-- OpenSSL: Fixed bug GH-22187 (Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD). (8.2.32)
 
 ### PHP 7.4.33 Patch Level 1 (7.4.33-pl1)
 
@@ -367,7 +369,7 @@ The patch level 1 base, [c796a80](https://github.com/remicollet/php-src-security
 ### PHP 7.3.33 Patch Level 1 (7.3.33-pl1)
 
 Source: [remicollet/php-src-security@399a749](https://github.com/remicollet/php-src-security/commit/399a749a5cb03610ddd1751150ac767b163e6368)
-(branch `PHP-7.3-security-backports`): 69 security fixes published by php-src since 7.3.33.
+(branch `PHP-7.3-security-backports`): 71 security fixes published by php-src since 7.3.33.
 Verification: [verification/7.3.md](verification/7.3.md), 141 commits: 38 adapted, 32 identical, 13 identical code, NEWS/tests differ, 5 no official commit, 48 no official commit, NEWS/tests only, 5 same changes, context differs.
 
 Remarks from the review:
@@ -377,7 +379,7 @@ Remarks from the review:
 - GHSA-658j-r8rw-q6mx: as on the supported branches, `session.upload_progress.enabled` is now off by default. The ban on changing session settings at runtime while it is on is left out: session upload progress writes no session data in this branch, as the CVE-2026-109618/109619 mitigation turned it off.
 - GHSA-3mg3-cr28-46gc: the user and script fields are escaped in the HTML and XML status pages; the JSON status page escapes none of its strings, as before.
 - GHSA-fpwc-w8rq-cr92 comes without the GH-11274 change of 7.4: 307 and 308 redirects are still followed with GET.
-- Not applicable, the code they fix is not in 7.3: GHSA-9fcc-425m-g385 and CVE-2024-1874 (`proc_open()` takes no command array before 7.4), GHSA-865w-9rf3-2wh5 (FPM flush command, 7.4), GHSA-p3x9-6h7p-cgfc (libxml Content-Type detection, 7.4), GHSA-3237-qqm7-mfv7 (`php_read_stream_all_chunks()`, 8.1) and GHSA-rwp7-7vc6-8477 (call memoized on the left of `??=`, 8.3).
+- Not applicable, the code they fix is not in 7.3: GHSA-9fcc-425m-g385 and CVE-2024-1874 (`proc_open()` takes no command array before 7.4), GHSA-865w-9rf3-2wh5 (FPM flush command, 7.4), GHSA-p3x9-6h7p-cgfc (libxml Content-Type detection, 7.4), GHSA-w476-322c-wpvm (query preprocessing of PDO_Firebird, 8.0), GHSA-wm6j-2649-pv75 (mbfl encoding cached by the mbregex functions, 8.0), GHSA-3237-qqm7-mfv7 (`php_read_stream_all_chunks()`, 8.1), GHSA-8xr5-qppj-gvwj (PDO quoter returning a `zend_string`, 8.1) and GHSA-rwp7-7vc6-8477 (call memoized on the left of `??=`, 8.3).
 
 | Advisory | Severity | Summary | From | Commit, verification |
 |---|---|---|---|---|
@@ -405,9 +407,11 @@ Remarks from the review:
 | [GHSA-7875-c8px-7q5f](https://github.com/php/php-src/security/advisories/GHSA-7875-c8px-7q5f)<br>CVE-2026-93682 | medium | Standard: Out-of-bounds read in the HTTP stream wrapper when following a redirect with an empty Location header | 8.2.34 | [14d9994](https://github.com/remicollet/php-src-security/commit/14d99940dec9185f4cee379495e9eb9769e34dc5)<br>identical |
 | [GHSA-rgrp-mwpx-f6rm](https://github.com/php/php-src/security/advisories/GHSA-rgrp-mwpx-f6rm)<br>CVE-2026-91765 | high | SOAP: Unbounded recursion in server-side cleanup_xml_node() | 8.2.34 | [e272059](https://github.com/remicollet/php-src-security/commit/e272059cfe66dc0f196ce68d832cc3bfff4e2a78)<br>identical |
 | [GHSA-cj93-vc83-wgqv](https://github.com/php/php-src/security/advisories/GHSA-cj93-vc83-wgqv)<br>CVE-2025-14181 | medium | SOAP: Integer overflow to buffer overflow in SOAP HTTP parsing | 8.2.34 | [1d90324](https://github.com/remicollet/php-src-security/commit/1d903242af0af99076e34d0d4620f4747638d387), [eb1748b](https://github.com/remicollet/php-src-security/commit/eb1748b9a69bbffd0cf60a2c7cf0f8d36e1b69d6)<br>adapted, identical code |
+| [GHSA-9f67-6fw4-hpfp](https://github.com/php/php-src/security/advisories/GHSA-9f67-6fw4-hpfp)<br>CVE-2026-17545 | medium | Windows: Reserved device names are not rejected before file and stream I/O | 8.2.34 | [f3a64a4](https://github.com/remicollet/php-src-security/commit/f3a64a495a4e559aea799027b6d0a2542087e8e7)<br>adapted |
 | CVE-2026-9672 | - | GD: Upgrade libgd | 8.2.33 | [13cf6b4](https://github.com/remicollet/php-src-security/commit/13cf6b425450fe1e17aa5441947a1dc204c3a2a0)<br>identical |
 | [GHSA-7qpv-r5mr-78m4](https://github.com/php/php-src/security/advisories/GHSA-7qpv-r5mr-78m4)<br>CVE-2026-17543 | high | PGSQL: SQL injection via E'...' backslash breakout | 8.2.33 | [72c3531](https://github.com/remicollet/php-src-security/commit/72c3531150e451cdfca49b16879257c6de6e2880)<br>adapted |
 | [GHSA-vc5h-9ppw-p5f3](https://github.com/php/php-src/security/advisories/GHSA-vc5h-9ppw-p5f3)<br>CVE-2026-7260 | medium | Phar: Crash via recursive symlinks | 8.2.33 | [1b254c9](https://github.com/remicollet/php-src-security/commit/1b254c924ebd9b9db5b1667bea60b0512b74230c)<br>identical code |
+| [GHSA-7jrw-539f-x6vr](https://github.com/php/php-src/security/advisories/GHSA-7jrw-539f-x6vr)<br>CVE-2026-14355 | medium | OpenSSL: Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD | 8.2.32 | [09cccab](https://github.com/remicollet/php-src-security/commit/09cccab30d53614bb826e4390ad23ad7451b6d6c)<br>adapted |
 | [GHSA-7qg2-v9fj-4mwv](https://github.com/php/php-src/security/advisories/GHSA-7qg2-v9fj-4mwv)<br>CVE-2026-6735 | medium | FPM: XSS within status endpoint | 8.2.31 | [8b17464](https://github.com/remicollet/php-src-security/commit/8b1746466f9fcf248f9879fabfa356106d365da0)<br>adapted |
 | [GHSA-85c2-q967-79q5](https://github.com/php/php-src/security/advisories/GHSA-85c2-q967-79q5)<br>CVE-2026-6722 | high | SOAP: Stale SOAP_GLOBAL(ref_map) pointer with Apache Map | 8.2.31 | [017843d](https://github.com/remicollet/php-src-security/commit/017843d76d595ae97cb97eba4affd69501244571)<br>identical |
 | [GHSA-m33r-qmcv-p97q](https://github.com/php/php-src/security/advisories/GHSA-m33r-qmcv-p97q)<br>CVE-2026-7261 | medium | SOAP: Use-after-free after header parsing failure with SOAP_PERSISTENCE_SESSION | 8.2.31 | [7b35498](https://github.com/remicollet/php-src-security/commit/7b354983a33c314b76c594c9c5b790e3b073dcf1)<br>same changes, context differs |
@@ -453,7 +457,6 @@ Remarks from the review:
 
 Other fixes listed in the NEWS of the branch:
 
-- OpenSSL: Fixed bug GH-22187 (Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD) (8.2.32).
 - Streams: Fixed bug #78719 (http wrapper silently ignores long Location headers) (8.1.32; [dcd3de6](https://github.com/remicollet/php-src-security/commit/dcd3de69b2201670828e7429a2836ea83a0e609a), identical code).
 - MySQLnd: hardening by Ondřej Surý without php-src counterpart: an OK packet whose message goes past the end of the packet is rejected, a binary row too short for its NULL bitmap is rejected before it is read, and the fields of a rejected row are not destroyed twice ([1ae01e0](https://github.com/remicollet/php-src-security/commit/1ae01e06f242470adafb2a8c6f2ff01681097930), reviewed).
 
@@ -465,7 +468,7 @@ The patch level 1 base, [662083f](https://github.com/remicollet/php-src-security
 ### PHP 7.2.34 Patch Level 1 (7.2.34-pl1)
 
 Source: [remicollet/php-src-security@e845325](https://github.com/remicollet/php-src-security/commit/e845325cd92cae71a81cfa950fa7a5e3ad96c8aa)
-(branch `PHP-7.2-Security-backports`): 79 security fixes published by php-src since 7.2.34.
+(branch `PHP-7.2-Security-backports`): 81 security fixes published by php-src since 7.2.34.
 Verification: [verification/7.2.md](verification/7.2.md), 175 commits: 41 adapted, 46 identical, 16 identical code, NEWS/tests differ, 9 no official commit, 53 no official commit, NEWS/tests only, 10 same changes, context differs.
 
 Remarks from the review:
@@ -476,7 +479,7 @@ Remarks from the review:
 - GHSA-3mg3-cr28-46gc: the user and script fields are escaped in the HTML and XML status pages; the JSON status page escapes none of its strings, as before.
 - GHSA-fpwc-w8rq-cr92 comes without the GH-11274 change of 7.4: 307 and 308 redirects are still followed with GET.
 - GHSA-r6x9-5r99-36j7: the 7.2 port of the fix, by Ondřej Surý, leaves out two parts of the official fix: the check that the rest of the server scramble is in the greeting packet (with a malicious server, `php_mysqlnd_greet_read()` can read up to 235 bytes past the packet, within its 2048-byte buffer) and the release of what a statement owns in the error path of `mysqlnd_stmt_prepare_read_eof()` (a leak).
-- Not applicable, the code they fix is not in 7.2: GHSA-9fcc-425m-g385 and CVE-2024-1874 (`proc_open()` takes no command array before 7.4), GHSA-865w-9rf3-2wh5 (FPM flush command, 7.4), GHSA-p3x9-6h7p-cgfc (libxml Content-Type detection, 7.4), GHSA-3237-qqm7-mfv7 (`php_read_stream_all_chunks()`, 8.1) and GHSA-rwp7-7vc6-8477 (call memoized on the left of `??=`, 8.3).
+- Not applicable, the code they fix is not in 7.2: GHSA-9fcc-425m-g385 and CVE-2024-1874 (`proc_open()` takes no command array before 7.4), GHSA-865w-9rf3-2wh5 (FPM flush command, 7.4), GHSA-p3x9-6h7p-cgfc (libxml Content-Type detection, 7.4), GHSA-w476-322c-wpvm (query preprocessing of PDO_Firebird, 8.0), GHSA-wm6j-2649-pv75 (mbfl encoding cached by the mbregex functions, 8.0), GHSA-3237-qqm7-mfv7 (`php_read_stream_all_chunks()`, 8.1), GHSA-8xr5-qppj-gvwj (PDO quoter returning a `zend_string`, 8.1) and GHSA-rwp7-7vc6-8477 (call memoized on the left of `??=`, 8.3).
 
 | Advisory | Severity | Summary | From | Commit, verification |
 |---|---|---|---|---|
@@ -504,9 +507,11 @@ Remarks from the review:
 | [GHSA-fpwc-w8rq-cr92](https://github.com/php/php-src/security/advisories/GHSA-fpwc-w8rq-cr92)<br>CVE-2026-91766 | medium | Standard: Cross-origin credential leak in HTTP stream wrapper redirects | 8.2.34 | [7091196](https://github.com/remicollet/php-src-security/commit/709119624d6de0499cd28d58e5f5c9e1a8534c64)<br>adapted |
 | [GHSA-7875-c8px-7q5f](https://github.com/php/php-src/security/advisories/GHSA-7875-c8px-7q5f)<br>CVE-2026-93682 | medium | Standard: Out-of-bounds read in the HTTP stream wrapper when following a redirect with an empty Location header | 8.2.34 | [0d93a22](https://github.com/remicollet/php-src-security/commit/0d93a22d619dff74b7e36180b9d52d9c5a84673d)<br>same changes, context differs |
 | [GHSA-rgrp-mwpx-f6rm](https://github.com/php/php-src/security/advisories/GHSA-rgrp-mwpx-f6rm)<br>CVE-2026-91765 | high | SOAP: Unbounded recursion in server-side cleanup_xml_node() | 8.2.34 | [6b87610](https://github.com/remicollet/php-src-security/commit/6b876107209d9f046bef3c2d8e5f3345f959c14e)<br>identical |
+| [GHSA-9f67-6fw4-hpfp](https://github.com/php/php-src/security/advisories/GHSA-9f67-6fw4-hpfp)<br>CVE-2026-17545 | medium | Windows: Reserved device names are not rejected before file and stream I/O | 8.2.34 | [7bd779d](https://github.com/remicollet/php-src-security/commit/7bd779da492779200839445ba7d3306a385a23b6)<br>adapted |
 | CVE-2026-9672 | - | GD: Upgrade libgd | 8.2.33 | [1a11ada](https://github.com/remicollet/php-src-security/commit/1a11ada323b86b45d5ad9fd98012725ac2e332e2)<br>identical |
 | [GHSA-7qpv-r5mr-78m4](https://github.com/php/php-src/security/advisories/GHSA-7qpv-r5mr-78m4)<br>CVE-2026-17543 | high | PGSQL: SQL injection via E'...' backslash breakout | 8.2.33 | [a33d0c0](https://github.com/remicollet/php-src-security/commit/a33d0c050d938889930c6a6a403d0a563c968301)<br>adapted |
 | [GHSA-vc5h-9ppw-p5f3](https://github.com/php/php-src/security/advisories/GHSA-vc5h-9ppw-p5f3)<br>CVE-2026-7260 | medium | Phar: Crash via recursive symlinks | 8.2.33 | [d90cefa](https://github.com/remicollet/php-src-security/commit/d90cefad865c7b2ba9ab936b7db9ff67511f6480)<br>identical code |
+| [GHSA-7jrw-539f-x6vr](https://github.com/php/php-src/security/advisories/GHSA-7jrw-539f-x6vr)<br>CVE-2026-14355 | medium | OpenSSL: Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD | 8.2.32 | [f15d1e2](https://github.com/remicollet/php-src-security/commit/f15d1e26160a8175474160907eb6ab7e10090fa0)<br>adapted |
 | [GHSA-7qg2-v9fj-4mwv](https://github.com/php/php-src/security/advisories/GHSA-7qg2-v9fj-4mwv)<br>CVE-2026-6735 | medium | FPM: XSS within status endpoint | 8.2.31 | [8e0efa0](https://github.com/remicollet/php-src-security/commit/8e0efa0f20484c8bbfdb8671d61b232b70e2bd0a)<br>adapted |
 | [GHSA-85c2-q967-79q5](https://github.com/php/php-src/security/advisories/GHSA-85c2-q967-79q5)<br>CVE-2026-6722 | high | SOAP: Stale SOAP_GLOBAL(ref_map) pointer with Apache Map | 8.2.31 | [8fc3ed3](https://github.com/remicollet/php-src-security/commit/8fc3ed35cf67234da5201f64051e2ffa96d70f86)<br>identical |
 | [GHSA-m33r-qmcv-p97q](https://github.com/php/php-src/security/advisories/GHSA-m33r-qmcv-p97q)<br>CVE-2026-7261 | medium | SOAP: Use-after-free after header parsing failure with SOAP_PERSISTENCE_SESSION | 8.2.31 | [f91bcf9](https://github.com/remicollet/php-src-security/commit/f91bcf961ac15eacabf33f86f62c17dbec4a39ab)<br>same changes, context differs |
@@ -562,7 +567,6 @@ Remarks from the review:
 
 Other fixes listed in the NEWS of the branch:
 
-- OpenSSL: Fixed bug GH-22187 (Memory corruption (zend_mm_heap corrupted) in openssl_encrypt with AES-WRAP-PAD) (8.2.32).
 - Streams: Fixed bug #78719 (http wrapper silently ignores long Location headers) (8.1.32; [4fd3b2e](https://github.com/remicollet/php-src-security/commit/4fd3b2e1bbc5fcca265ef0bd4470b97facd80ecd), identical code).
 - Streams: Fixed bug #79265 (Improper injection of Host header when using fopen for http requests) (8.1.32; [0e3a515](https://github.com/remicollet/php-src-security/commit/0e3a5155ebf0960bcc187412ac5eb65ab2e14487), identical code).
 - Phar: Fixed bug #81211: Symlinks are followed when creating PHAR archive (cmb) (7.3.30; [92a270e](https://github.com/remicollet/php-src-security/commit/92a270e564ffda7fe825d1472fe567323f137fba), same changes, context differs).

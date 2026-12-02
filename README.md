@@ -41,6 +41,15 @@ For 8.1, 8.0 and 7.4, patch level 1 carried only the fix for CVE-2026-109618 and
 CVE-2026-109619 that the PHP team published for these branches. 7.3 and 7.2 start at
 patch level 1 with all the backports of their branch.
 
+## Known issues
+
+- A `SoapClient` crashes ([php/php-src#25628](https://github.com/php/php-src/issues/25628))
+  when loading a WSDL that imports a schema with a DOCTYPE, such as the W3C XMLDSIG
+  schema. It comes from the GHSA-4646-p932-gw34 fix, as in the official releases of
+  2026-11-19; php-src fixed it on 2026-11-30
+  ([php/php-src@7d0baa8](https://github.com/php/php-src/commit/7d0baa8ae035620eee1b1f6187b3668cbfa3ac62)),
+  and the next patch level will include it.
+
 ## How it is built
 
 | | |
