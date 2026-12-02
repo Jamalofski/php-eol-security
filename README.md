@@ -113,15 +113,16 @@ issue labelled `upstream-watch` when:
 - the backport branch a patch level is built from gets new commits;
 - the official `PHP-x.y` branch, or an official `PHP-x.y-*` fix branch, gets new commits,
   or a new fix branch appears;
-- Remi's PHP 5.6 branches get new commits: 5.6 is watched, not built, until they carry
-  the backports of CVE-2026-109618 and CVE-2026-109619;
+- Remi's PHP 5.6 branches get new commits: 5.6 is watched, not released, and its
+  `PHP-5.6-security-backports-openssl11` branch carries the backports of
+  CVE-2026-109618 and CVE-2026-109619 since 2026-11-20;
 - php-src publishes new security advisories.
 
 ## Limits
 
 - Only the fixes listed in [PATCHES.md](PATCHES.md). Bundled libraries stay at the
   versions of the branch (OpenSSL 1.1.1, itself end-of-life, among others).
-- No build of PHP 7.1 or older: their backport branches are not kept up to date.
+- No build of PHP 7.1 or older.
 - Migrating to a supported PHP version remains the real fix.
 - Provided as is, without warranty.
 
