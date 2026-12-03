@@ -3,7 +3,9 @@
 Unofficial Windows builds of end-of-life PHP (5.6, 7.2, 7.3, 7.4, 8.0, 8.1), built from Remi
 Collet's backport branches (remicollet/php-src-security) with the official php-windows-builder,
 5.6 aside (below). Every commit of those branches is verified against php/php-src before each
-build.
+build. Nothing is built from the fork (Jamalofski/php-src-security), which only carries pull
+requests to Remi, not even while one waits: fixes missing from his branches are his and Ondřej
+Surý's to port.
 
 ## Git, CI and delivery
 
@@ -42,9 +44,9 @@ library versions the binaries load.
 - The zips come from `nmake snap` (official layout, `extras\ssl\openssl.cnf`, `extras\mibs`),
   are checked (version, compiler, loaded library versions, imports) and get their SBOM from
   `.github/scripts/sbom56.py`.
-- Source: the fork (`Jamalofski/php-src-security`, `eol-fixes-5.6-security`) until Remi merges
-  remicollet/php-src-security#48; then his `PHP-5.6-security-backports-openssl11`, whose entry
-  leaves `WATCHED` in `watch_upstream.py`.
+- Source: Remi's `PHP-5.6-security-backports-openssl11`. No 5.6 release before it has our
+  fixes of remicollet/php-src-security#48 and the fixes of 7.2 it lacks (GHSA-9f67-6fw4-hpfp,
+  GHSA-m8rr-4c36-8gq4, GHSA-v8xr-gpvj-cx9g, GHSA-pcmh-g36c-qc44, CVE-2026-9672).
 - A build takes about 25 minutes per variant: try one variant with `php56-trial.yml`
   (`package: true`) before a full build.
 

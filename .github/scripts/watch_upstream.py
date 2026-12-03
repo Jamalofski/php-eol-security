@@ -28,20 +28,16 @@ WATCH_SINCE = os.environ['WATCH_SINCE']
 NOTIFY = os.environ.get('NOTIFY', '')
 DRY_RUN = os.environ.get('DRY_RUN') == '1'
 
-# Branches watched without being built from, with the commit each one was at when last checked.
-# PHP 5.6 is built from the fork (versions.json): Remi's openssl11 branch plus our fixes of
-# remicollet/php-src-security#48, until he merges them; then 5.6 is built from his branch. His
-# other 5.6 branch (OpenSSL 1.0 API) is not built.
+# Branches watched without being built from, with the commit each one was at when last checked:
+# Remi's other 5.6 branch, on the OpenSSL 1.0 API (5.6 is built from his
+# PHP-5.6-security-backports-openssl11, in versions.json).
 WATCHED = {
     ('remicollet/php-src-security', 'PHP-5.6-security-backports'): '7df1c2b14e40d1c9f84b2903e925ef4c9f6d2373',
-    ('remicollet/php-src-security', 'PHP-5.6-security-backports-openssl11'):
-        '3871f72247b82a71528da93ee8d512c947c3a4ec',
 }
-WATCHED_SUBJECT = 'watched, PHP 5.6 is built from the fork'
-WATCHED_ADVICE = ('Check what these commits fix: one that the branch of PHP 5.6 in versions.json lacks calls for a '
-                  'new patch level. Once remicollet/php-src-security#48 is merged, build 5.6 from '
-                  'PHP-5.6-security-backports-openssl11 and drop it from WATCHED. Either way, record the new head '
-                  'in WATCHED (.github/scripts/watch_upstream.py).')
+WATCHED_SUBJECT = 'watched, PHP 5.6 is built from PHP-5.6-security-backports-openssl11'
+WATCHED_ADVICE = ('Check what these commits fix: one that PHP-5.6-security-backports-openssl11 lacks is missing from '
+                  'PHP 5.6 until it is ported there. Record the new head in WATCHED '
+                  '(.github/scripts/watch_upstream.py).')
 BUILD_ADVICE = ('If they fix security issues, build the next patch level: pin the new commits in versions.json, '
                 'run .github/scripts/verify_backports.py, review the adapted commits, update PATCHES.md, '
                 'then run the Build workflow.')
