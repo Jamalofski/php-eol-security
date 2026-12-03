@@ -454,6 +454,23 @@ jobs:
           Copy-Item net-snmp\mibs\*.txt C:\deps\template\mibs\
           "$((Get-ChildItem C:\deps\template\mibs).Count) MIB files"
 
+      # build-dist (nmake snap) zips each folder after "cd <build dir>\<folder>" and comes
+      # back with "cd ..\..": right for the Release\<folder> of x86, one level short for the
+      # x64\Release\<folder> of x64, where the next cd fails. Back to the source folder
+      # ($(MAKEDIR)) instead: only the packaging commands change
+      - name: Packaging fix
+        if: inputs.package
+        shell: pwsh
+        working-directory: php-src
+        run: |
+          $file = 'win32\build\Makefile'
+          $pattern = '(?m)^(\t)cd \.\.\\\.\.(?=\r?$)'
+          $content = Get-Content $file -Raw
+          $count = [regex]::Matches($content, $pattern).Count
+          if ($count -ne 4) { throw "$($file): $count 'cd ..\..' lines, 4 expected" }
+          Set-Content $file ([regex]::Replace($content, $pattern, '$1cd "$$(MAKEDIR)"')) -NoNewline
+          git diff --stat
+
       - name: Build
         id: build
         shell: cmd
