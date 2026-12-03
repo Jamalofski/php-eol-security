@@ -1,0 +1,694 @@
+name: PHP 5.6 VC11 build
+
+# Builds PHP 5.6 for Windows with the toolset of the official 5.6 releases (Visual C++
+# 2012, VC11), so that the binaries stay compatible with the existing 5.6 extensions.
+# php-windows-builder starts at 7.1: this job installs VC11 from Microsoft's own ISOs,
+# uses the PHP SDK of the 5.x era and the official vc11 dependency pack of 5.6, and
+# builds with VC11 the libraries of the pack that are tied to OpenSSL 1.0 (the openssl11
+# branch uses the OpenSSL 1.1 API only). Every archive is pinned by its SHA-256 and the
+# whole chain is built in the job, without cache, so that the provenance of a release
+# covers it. Called by the Build workflow (package: the release zips, checked, with
+# their SBOM) and by the 5.6 trial workflow.
+
+on:
+  workflow_call:
+    inputs:
+      repo:
+        description: Source repository
+        type: string
+        required: true
+      sha:
+        description: Commit to build
+        type: string
+        required: true
+      arch:
+        type: string
+        required: true
+      ts:
+        type: string
+        required: true
+      version:
+        description: Version to build, such as 5.6.40-pl1 (empty keeps the version of the sources)
+        type: string
+        default: ''
+      package:
+        description: Make the zips of a release (binaries, devel pack, extras), check them and write their SBOM
+        type: boolean
+        default: false
+      artifact:
+        description: Name of the artifact with the zips and their SBOM (package only)
+        type: string
+        default: ''
+      debug:
+        description: Debug build (--enable-debug), compiled only
+        type: boolean
+        default: false
+      tests:
+        description: Test files or directories for run-tests.php, separated by spaces (wildcards allowed)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  # Visual Studio Express 2012 for Windows Desktop and its Update 4, as Microsoft
+  # still serves them. The digests match those another project pinned for the
+  # same files (riyukuro/MS2Recomp, tools/fetch-vs2012.sh).
+  VS2012_WDX_URL: https://download.microsoft.com/download/1/F/5/1F519CC5-0B90-4EA3-8159-33BFB97EF4D9/VS2012_WDX_ENU.iso
+  VS2012_WDX_SHA256: d38e57b269aed44a41ce2b74b78dad3b92d2bc553fc4b71180080a8936ce2ffb
+  VS2012_U4_URL: https://download.microsoft.com/download/D/4/8/D48D1AC2-A297-4C9E-A9D0-A218E6609F06/VSU4/VS2012.4.iso
+  VS2012_U4_SHA256: c462118eabcc242a50f1215587cb1c79505159af79fc50c24d8be1d25203cd87
+  # PHP SDK and dependency pack of the 5.6 releases (downloads.php.net)
+  PHP_SDK_URL: https://downloads.php.net/~windows/php-sdk/php-sdk-binary-tools-20110915.zip
+  PHP_SDK_SHA256: 8a52c80d80cc35b013fdd1d2616a08c739cd4da69f4e2ddeda3d69bf2d1d424b
+  PHP_DEPS_URL: https://downloads.php.net/~windows/php-sdk/archives/deps-5.6-vc11-${{ inputs.arch }}_2018-12.7z
+  PHP_DEPS_SHA256: ${{ inputs.arch == 'x64' && 'e6142c1ae5e4c5fddc7d8080dac5b6172d7e5d65de5287920fdeba23cf6015cd' || '641a4f39f7a7fff4fbcfdccabc12e0845b451d8cdb1e834a937488a40b2539ab' }}
+  # The openssl11 branch uses the OpenSSL 1.1 API only, while the vc11 pack has
+  # OpenSSL 1.0.2q: OpenSSL 1.1.1w (last public 1.1.1 release) is built with VC11.
+  OPENSSL_URL: https://github.com/openssl/openssl/releases/download/OpenSSL_1_1_1w/openssl-1.1.1w.tar.gz
+  OPENSSL_SHA256: cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8
+  # nasm.us publishes no digest: this one was computed on the official archive
+  NASM_URL: https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/nasm-3.02-win64.zip
+  NASM_SHA256: 161d0bfaff53c2f9e9f3e69fd0672323ebabafd1268976a5cec11be92a19aee7
+  # libssh2 and libcurl of the pack are tied to OpenSSL 1.0 too (curl reported
+  # OpenSSL/1.0.2q): the current releases are built with VC11 against 1.1.1w.
+  LIBSSH2_URL: https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/libssh2-1.11.1.tar.gz
+  LIBSSH2_SHA256: d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7
+  # curl 8.18.0 and later require OpenSSL 3, which VC11 cannot compile (C99):
+  # curl 8.17.0 is the last release that builds with OpenSSL 1.1.1.
+  CURL_URL: https://github.com/curl/curl/releases/download/curl-8_17_0/curl-8.17.0.tar.gz
+  CURL_SHA256: e8e74cdeefe5fb78b3ae6e90cd542babf788fa9480029cfcee6fd9ced42b7910
+  POSTGRESQL_URL: https://ftp.postgresql.org/pub/source/v11.22/postgresql-11.22.tar.gz
+  POSTGRESQL_SHA256: 6445a4e1533c1e8bb616d4a3784bdc4c0226b541f6f0c8d996d9f27d581d49c3
+  # zlib 1.2.7.3 of the pack (2013) has known flaws: zlib 1.4, for PHP and curl
+  ZLIB_URL: https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
+  ZLIB_SHA256: 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+  # oldap32_a.lib and olber32_a.lib of the pack are built against OpenSSL 1.0:
+  # OpenLDAP 2.4.47 (OpenSSL 1.1 support) from winlibs, with its VC11 projects,
+  # the ones the PHP team built its 5.6 dependencies with.
+  OPENLDAP_REPO: winlibs/openldap
+  OPENLDAP_REF: b2ffd90b9a7fdfd0dd1d66f1581190a311f14ab2 # openldap-2.4.47-1
+  OPENLDAP_VERSION: 2.4.47
+  # netsnmp.lib of the pack is built against OpenSSL 1.0: net-snmp 5.7.3 from winlibs
+  # (patched for OpenSSL 1.1, as for the PHP 7.4 builds), with its own win32 scripts.
+  NETSNMP_REPO: winlibs/net-snmp
+  NETSNMP_REF: 106c51bea5ae2efeb6e6659a5ebc610ffe0e3e89 # net-snmp-5.7.3-6
+  NETSNMP_VERSION: 5.7.3
+  # Oracle Instant Client SDK for OCI8 and PDO_OCI (headers and oci.lib, nothing
+  # shipped), the releases the latest links of Oracle served on 3 December 2026 (no
+  # 32-bit client after 21). Oracle publishes a CRC and the size, both checked
+  # against these files before their SHA-256 was taken.
+  ORACLE_SDK_URL: ${{ inputs.arch == 'x64' && 'https://download.oracle.com/otn_software/nt/instantclient/2326400/instantclient-sdk-windows.x64-23.26.4.0.0.zip' || 'https://download.oracle.com/otn_software/nt/instantclient/2123000/instantclient-sdk-nt-21.23.0.0.0dbru.zip' }}
+  ORACLE_SDK_SHA256: ${{ inputs.arch == 'x64' && '1d0d3291174e7b77007211c984b2f5a45e04833b0ce34b0351e607ce77932484' || 'e922a37d331140741adf346db2f9df314796b956ca49288afa44ebd852f231dc' }}
+
+jobs:
+  build:
+    name: PHP 5.6 ${{ inputs.arch }} ${{ inputs.ts }}
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - name: git config
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
+      - name: Checkout php-src
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.repo }}
+          ref: ${{ inputs.sha }}
+          path: php-src
+
+      # sbom56.py, from the commit of this repository that runs the workflow
+      - name: Checkout php-eol-security
+        if: inputs.package
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: eol
+          sparse-checkout: .github/scripts
+
+      - name: Download Visual Studio 2012
+        timeout-minutes: 40
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\vs2012"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          foreach ($iso in @(
+            @{ Name = 'wdx.iso'; Url = $env:VS2012_WDX_URL; Sha = $env:VS2012_WDX_SHA256 },
+            @{ Name = 'u4.iso'; Url = $env:VS2012_U4_URL; Sha = $env:VS2012_U4_SHA256 }
+          )) {
+            # 2.5 GB for Update 4: retry on any error, resuming the partial file
+            curl.exe -sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 60 --retry 5 --retry-all-errors --retry-delay 15 -C - -o "$dir\$($iso.Name)" $iso.Url
+            if ($LASTEXITCODE) { throw "download of $($iso.Url) failed" }
+            $sha = (Get-FileHash "$dir\$($iso.Name)" -Algorithm SHA256).Hash.ToLower()
+            if ($sha -ne $iso.Sha) { throw "$($iso.Url): sha256 $sha, expected $($iso.Sha)" }
+            "$($iso.Name): $sha"
+          }
+
+      - name: Install Visual Studio Express 2012 and Update 4
+        shell: pwsh
+        timeout-minutes: 90
+        run: |
+          $dir = "$env:RUNNER_TEMP\vs2012"
+          foreach ($step in @(
+            @{ Iso = 'wdx.iso'; Exe = 'wdexpress_full.exe'; Args = '/Quiet /NoRestart /Full' },
+            @{ Iso = 'u4.iso'; Exe = 'VS2012.4.exe'; Args = '/Quiet /NoRestart' }
+          )) {
+            $drive = (Mount-DiskImage "$dir\$($step.Iso)" -PassThru | Get-Volume).DriveLetter
+            $exe = "${drive}:\$($step.Exe)"
+            if (-not (Test-Path $exe)) { throw "$exe not found on $($step.Iso)" }
+            $log = "$dir\$($step.Exe).log"
+            $p = Start-Process $exe -ArgumentList "$($step.Args) /Log `"$log`"" -Wait -PassThru
+            "$($step.Exe): exit code $($p.ExitCode)"
+            # 3010: success, reboot required
+            if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw "$($step.Exe) failed with $($p.ExitCode)" }
+            Dismount-DiskImage "$dir\$($step.Iso)" | Out-Null
+          }
+          $vc = 'C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC'
+          Get-ChildItem "$vc\bin" -Recurse -Filter cl.exe | ForEach-Object { "$($_.FullName) $($_.VersionInfo.FileVersion)" }
+
+      - name: PHP SDK and dependencies
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          foreach ($f in @(
+            @{ Name = 'sdk.zip'; Url = $env:PHP_SDK_URL; Sha = $env:PHP_SDK_SHA256 },
+            @{ Name = 'deps.7z'; Url = $env:PHP_DEPS_URL; Sha = $env:PHP_DEPS_SHA256 }
+          )) {
+            curl.exe -sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 60 --retry 5 --retry-all-errors -o $f.Name $f.Url
+            if ($LASTEXITCODE) { throw "download of $($f.Url) failed" }
+            $sha = (Get-FileHash $f.Name -Algorithm SHA256).Hash.ToLower()
+            if ($sha -ne $f.Sha) { throw "$($f.Url): sha256 $sha, expected $($f.Sha)" }
+          }
+          Expand-Archive sdk.zip -DestinationPath C:\php-sdk
+          7z x deps.7z -oC:\deps-raw | Out-Null
+          $deps = Get-ChildItem C:\deps-raw -Recurse -Directory -Filter include | Select-Object -First 1 | ForEach-Object { $_.Parent.FullName }
+          if (-not $deps) { throw 'no include directory in the dependency pack' }
+          Move-Item $deps C:\deps
+          Get-ChildItem C:\deps\bin | Select-Object -ExpandProperty Name
+
+      - name: Download OpenSSL
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          curl.exe -sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 60 --retry 5 --retry-all-errors -o openssl.tar.gz $env:OPENSSL_URL
+          $sha = (Get-FileHash openssl.tar.gz -Algorithm SHA256).Hash.ToLower()
+          if ($sha -ne $env:OPENSSL_SHA256) { throw "openssl.tar.gz: sha256 $sha, expected $env:OPENSSL_SHA256" }
+          tar -xzf openssl.tar.gz -C $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { throw 'extraction failed' }
+          # NASM, the only assembler OpenSSL supports (AES-NI and the other fast paths)
+          curl.exe -sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 60 --retry 5 --retry-all-errors -o nasm.zip $env:NASM_URL
+          $sha = (Get-FileHash nasm.zip -Algorithm SHA256).Hash.ToLower()
+          if ($sha -ne $env:NASM_SHA256) { throw "nasm.zip: sha256 $sha, expected $env:NASM_SHA256" }
+          Expand-Archive nasm.zip -DestinationPath C:\
+          Get-ChildItem C:\nasm-* -Directory | Rename-Item -NewName nasm
+          C:\nasm\nasm.exe -v
+
+      - name: Build OpenSSL with VC11
+        shell: cmd
+        working-directory: ${{ runner.temp }}\openssl-1.1.1w
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64& set TARGET=VC-WIN64A& set MACHINE=X64) else (set VCARCH=x86& set TARGET=VC-WIN32& set MACHINE=X86)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          rem The VC11 linker takes X86 from the .res files when no machine is given
+          rem (LNK1112 on libssl in x64): LINK passes the option to every link.
+          set LINK=/MACHINE:%MACHINE%
+          set PATH=C:\Strawberry\perl\bin;C:\nasm;%PATH%
+          perl -v | findstr /c:"This is perl"
+          perl Configure %TARGET% no-tests --prefix=C:\openssl111 || exit /b 1
+          nmake > ..\openssl-build.log 2>&1 || (type ..\openssl-build.log & exit /b 1)
+          nmake install_sw > nul || exit /b 1
+          rem The compiler line lists the assembler paths (AESNI_ASM, ...)
+          C:\openssl111\bin\openssl.exe version -a
+          rem Replace OpenSSL 1.0.2q of the pack with 1.1.1w
+          rmdir /s /q C:\deps\include\openssl
+          xcopy /e /i /q C:\openssl111\include\openssl C:\deps\include\openssl || exit /b 1
+          del C:\deps\lib\libeay32.lib C:\deps\lib\ssleay32.lib C:\deps\bin\libeay32.dll C:\deps\bin\ssleay32.dll
+          copy /y C:\openssl111\lib\libcrypto.lib C:\deps\lib || exit /b 1
+          copy /y C:\openssl111\lib\libssl.lib C:\deps\lib || exit /b 1
+          copy /y C:\openssl111\bin\*.dll C:\deps\bin || exit /b 1
+          dir /b C:\openssl111\bin
+
+      - name: Download zlib, libssh2, curl and PostgreSQL
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          foreach ($lib in @(
+            @{ Name = 'zlib.tar.gz'; Url = $env:ZLIB_URL; Sha = $env:ZLIB_SHA256 },
+            @{ Name = 'libssh2.tar.gz'; Url = $env:LIBSSH2_URL; Sha = $env:LIBSSH2_SHA256 },
+            @{ Name = 'curl.tar.gz'; Url = $env:CURL_URL; Sha = $env:CURL_SHA256 },
+            @{ Name = 'postgresql.tar.gz'; Url = $env:POSTGRESQL_URL; Sha = $env:POSTGRESQL_SHA256 }
+          )) {
+            curl.exe -sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 60 --retry 5 --retry-all-errors -o $lib.Name $lib.Url
+            if ($LASTEXITCODE) { throw "download of $($lib.Url) failed" }
+            $sha = (Get-FileHash $lib.Name -Algorithm SHA256).Hash.ToLower()
+            if ($sha -ne $lib.Sha) { throw "$($lib.Name): sha256 $sha, expected $($lib.Sha)" }
+            tar -xzf $lib.Name -C $env:RUNNER_TEMP
+            if ($LASTEXITCODE) { throw "extraction of $($lib.Name) failed" }
+          }
+
+      - name: Build zlib with VC11
+        shell: cmd
+        working-directory: ${{ runner.temp }}\zlib-1.4
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64& set MACHINE=X64) else (set VCARCH=x86& set MACHINE=X86)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          set LINK=/MACHINE:%MACHINE%
+          nmake -f win32\Makefile.msc zlib.lib > ..\zlib-build.log 2>&1 || (type ..\zlib-build.log & exit /b 1)
+          mkdir C:\zlib\include C:\zlib\lib
+          copy /y zlib.h C:\zlib\include || exit /b 1
+          copy /y zconf.h C:\zlib\include || exit /b 1
+          copy /y zlib.lib C:\zlib\lib\zlib_a.lib || exit /b 1
+          rem In place of zlib 1.2.7.3 of the pack (static, as PHP links it)
+          copy /y C:\zlib\include\*.h C:\deps\include || exit /b 1
+          copy /y C:\zlib\lib\zlib_a.lib C:\deps\lib || exit /b 1
+
+      - name: Build libssh2 and curl with VC11
+        shell: cmd
+        working-directory: ${{ runner.temp }}
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64& set MACHINE=X64) else (set VCARCH=x86& set MACHINE=X86)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          set LINK=/MACHINE:%MACHINE%
+          cmake --version | findstr /c:"cmake version"
+          rem libssh2 as a DLL, as in the PHP builds (php_curl.dll imports libssh2.dll)
+          cmake -G "NMake Makefiles" -S libssh2-1.11.1 -B build-libssh2 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF -DCRYPTO_BACKEND=OpenSSL -DOPENSSL_ROOT_DIR=C:/openssl111 -DENABLE_ZLIB_COMPRESSION=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=C:/libssh2 > libssh2-build.log 2>&1 || (type libssh2-build.log & exit /b 1)
+          cmake --build build-libssh2 >> libssh2-build.log 2>&1 || (type libssh2-build.log & exit /b 1)
+          cmake --install build-libssh2 > nul || exit /b 1
+          rem libcurl static (CURL_STATICLIB), with the features of the PHP builds: OpenSSL,
+          rem libssh2, zlib, Windows IDN and LDAP; no HTTP/2, as in 5.6.40. Only its own
+          rem prefixes are on its include path (C:\deps\include still has the pack's curl headers).
+          cmake -G "NMake Makefiles" -S curl-8.17.0 -B build-curl -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DBUILD_CURL_EXE=OFF -DBUILD_TESTING=OFF -DBUILD_LIBCURL_DOCS=OFF -DBUILD_MISC_DOCS=OFF -DENABLE_CURL_MANUAL=OFF -DCURL_USE_OPENSSL=ON -DOPENSSL_ROOT_DIR=C:/openssl111 -DCURL_USE_LIBSSH2=ON -DLIBSSH2_INCLUDE_DIR=C:/libssh2/include -DLIBSSH2_LIBRARY=C:/libssh2/lib/libssh2.lib -DCURL_ZLIB=ON -DZLIB_INCLUDE_DIR=C:/zlib/include -DZLIB_LIBRARY=C:/zlib/lib/zlib_a.lib -DUSE_WIN32_IDN=ON -DUSE_NGHTTP2=OFF -DCURL_USE_LIBPSL=OFF -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF -DUSE_LIBIDN2=OFF -DCMAKE_INSTALL_PREFIX=C:/curl > curl-build.log 2>&1 || (type curl-build.log & exit /b 1)
+          cmake --build build-curl >> curl-build.log 2>&1 || (type curl-build.log & exit /b 1)
+          cmake --install build-curl > nul || exit /b 1
+          findstr /c:"Enabled features" /c:"Enabled SSL backends" /c:"Protocols" curl-build.log
+          rem In place of the libssh2 and libcurl of the pack
+          del /q C:\deps\bin\libssh2*.dll C:\deps\lib\libssh2*.lib C:\deps\lib\libcurl*.lib
+          copy /y C:\libssh2\bin\libssh2.dll C:\deps\bin || exit /b 1
+          copy /y C:\libssh2\lib\libssh2.lib C:\deps\lib || exit /b 1
+          copy /y C:\libssh2\include\*.h C:\deps\include || exit /b 1
+          rem php_curl.dll gets zlib from php5.dll, which exports only the functions curl
+          rem 7.59 used (no inflateReset2), and PHP 5.6 does not link iphlpapi.lib
+          rem (if_nametoindex): both go into libcurl_a.lib, the PHP sources stay as they are.
+          for %%L in (iphlpapi.lib) do set IPHLPAPI=%%~$LIB:L
+          if not defined IPHLPAPI (echo iphlpapi.lib not found in LIB & exit /b 1)
+          lib /nologo /OUT:C:\deps\lib\libcurl_a.lib C:\curl\lib\libcurl.lib C:\zlib\lib\zlib_a.lib "%IPHLPAPI%" || exit /b 1
+          rmdir /s /q C:\deps\include\curl
+          xcopy /e /i /q C:\curl\include\curl C:\deps\include\curl || exit /b 1
+
+      # libpq.dll of the pack imports the OpenSSL 1.0 DLLs. PostgreSQL 12 and later
+      # need C99 (VS2013): libpq 11.22 is the last one VC11 can build, with the
+      # MSVC scripts of PostgreSQL itself, as the winlibs builds of the PHP team.
+      - name: Configure libpq
+        shell: pwsh
+        working-directory: ${{ runner.temp }}\postgresql-11.22\src\tools\msvc
+        run: |
+          @('$config->{openssl} = ''C:\openssl111'';', '1;') | Set-Content config.pl
+          Get-Content config.pl
+
+      - name: Build libpq with VC11
+        shell: cmd
+        working-directory: ${{ runner.temp }}\postgresql-11.22
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64& set MACHINE=X64& set PGPLAT=x64) else (set VCARCH=x86& set MACHINE=X86& set PGPLAT=Win32)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          set LINK=/MACHINE:%MACHINE%
+          set PATH=C:\Strawberry\perl\bin;%PATH%
+          cd src\tools\msvc
+          perl mkvcbuild.pl > ..\..\..\..\libpq-build.log 2>&1 || (type ..\..\..\..\libpq-build.log & exit /b 1)
+          cd ..\..\..
+          msbuild libpq.vcxproj /p:Configuration=Release /p:Platform=%PGPLAT% /v:minimal >> ..\libpq-build.log 2>&1 || (type ..\libpq-build.log & exit /b 1)
+          dir /b Release\libpq
+          rem In place of the libpq of the pack (DLL, headers in include\libpq)
+          del /q C:\deps\bin\libpq*.dll C:\deps\lib\libpq*.lib C:\deps\lib\libpq*.exp
+          if exist C:\deps\include\pgsql rmdir /s /q C:\deps\include\pgsql
+          if exist C:\deps\include\libpq rmdir /s /q C:\deps\include\libpq
+          mkdir C:\deps\include\libpq
+          copy /y Release\libpq\libpq.dll C:\deps\bin || exit /b 1
+          copy /y Release\libpq\libpq.lib C:\deps\lib || exit /b 1
+          for %%f in (src\include\pg_config.h src\include\pg_config_ext.h src\include\pg_config_os.h src\include\postgres_ext.h src\interfaces\libpq\libpq-fe.h src\interfaces\libpq\libpq-events.h src\include\libpq\libpq-fs.h) do if exist %%f copy /y %%f C:\deps\include\libpq > nul
+          dir /b C:\deps\include\libpq
+
+      # PG_VERSION_STR of libpq 11 uses CppAsString2(), defined in c.h, which PHP 5.6
+      # does not include (older libpq wrote a literal): defined in the copy for PHP.
+      - name: Adjust the libpq headers for PHP 5.6
+        shell: pwsh
+        run: |
+          $f = 'C:\deps\include\libpq\pg_config.h'
+          $prefix = @(
+            '/* php-eol-security: PG_VERSION_STR uses CppAsString2(), defined in c.h, which PHP 5.6 does not include */',
+            '#ifndef CppAsString2',
+            '#define CppAsString(identifier) #identifier',
+            '#define CppAsString2(x) CppAsString(x)',
+            '#endif',
+            ''
+          )
+          Set-Content $f ($prefix + (Get-Content $f))
+          Select-String -Path $f -Pattern 'PG_VERSION_STR|CppAsString2' | ForEach-Object { $_.Line }
+
+      - name: Checkout OpenLDAP (winlibs)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.OPENLDAP_REPO }}
+          ref: ${{ env.OPENLDAP_REF }}
+          path: openldap
+
+      - name: Build OpenLDAP with VC11
+        shell: cmd
+        working-directory: openldap
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64& set MACHINE=X64& set PLAT=x64) else (set VCARCH=x86& set MACHINE=X86& set PLAT=Win32)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          git apply --reverse --check openldap.patch 2>nul && (echo openldap.patch already applied) || (git apply openldap.patch || exit /b 1)
+          rem OpenSSL 1.1.1w and the SASL headers of the pack, through INCLUDE (UseEnv)
+          set INCLUDE=C:\openssl111\include;C:\deps\include;%INCLUDE%
+          for %%p in (liblber libldap) do (msbuild win32\vc11\%%p.vcxproj /p:Configuration=Release /p:Platform=%PLAT% /p:UseEnv=true /v:minimal >> ..\openldap-build.log 2>&1 || (type ..\openldap-build.log & exit /b 1))
+          set OLDAP=
+          set OLBER=
+          for /r %%f in (oldap32_a.lib) do if exist "%%f" set OLDAP=%%f
+          for /r %%f in (olber32_a.lib) do if exist "%%f" set OLBER=%%f
+          if not defined OLDAP (echo oldap32_a.lib not built & exit /b 1)
+          if not defined OLBER (echo olber32_a.lib not built & exit /b 1)
+          rem In place of those of the pack
+          copy /y "%OLDAP%" C:\deps\lib\oldap32_a.lib || exit /b 1
+          copy /y "%OLBER%" C:\deps\lib\olber32_a.lib || exit /b 1
+          for %%h in (ldap.h lber.h lber_types.h ldap_cdefs.h ldap_features.h ldap_schema.h ldap_utf8.h) do copy /y include\%%h C:\deps\include\openldap > nul || exit /b 1
+
+      - name: Checkout net-snmp (winlibs)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.NETSNMP_REPO }}
+          ref: ${{ env.NETSNMP_REF }}
+          path: net-snmp
+
+      - name: Build net-snmp with VC11
+        shell: cmd
+        working-directory: net-snmp\win32
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64& set MACHINE=X64) else (set VCARCH=x86& set MACHINE=X86)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          set LINK=/MACHINE:%MACHINE%
+          set PATH=C:\Strawberry\perl\bin;%PATH%
+          set INCLUDE=C:\openssl111\include;%INCLUDE%
+          perl Configure --with-sdk --with-ssl --config=release --with-ipv6 --linktype=static --prefix=c:/usr > ..\..\netsnmp-build.log 2>&1 || (type ..\..\netsnmp-build.log & exit /b 1)
+          nmake libsnmp >> ..\..\netsnmp-build.log 2>&1 || (powershell -Command "Get-Content ..\..\netsnmp-build.log -Tail 60" & exit /b 1)
+          if not exist lib\release\netsnmp.lib (echo netsnmp.lib not built & exit /b 1)
+          rem In place of that of the pack
+          copy /y lib\release\netsnmp.lib C:\deps\lib || exit /b 1
+          if exist C:\deps\include\net-snmp rmdir /s /q C:\deps\include\net-snmp
+          xcopy /e /i /q ..\include\net-snmp C:\deps\include\net-snmp || exit /b 1
+          xcopy /e /y /q net-snmp\*.h C:\deps\include\net-snmp\ || exit /b 1
+
+      # OCI8 and PDO_OCI, as in the official 5.6 releases: configure.bat finds the SDK
+      # as ..\instantclient\sdk from the sources
+      - name: Oracle Instant Client SDK
+        shell: pwsh
+        run: |
+          curl.exe -sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 60 --retry 5 --retry-all-errors -o instantclient-sdk.zip $env:ORACLE_SDK_URL
+          if ($LASTEXITCODE) { throw 'download of the Instant Client SDK failed' }
+          $sha = (Get-FileHash instantclient-sdk.zip -Algorithm SHA256).Hash.ToLower()
+          if ($sha -ne $env:ORACLE_SDK_SHA256) { throw "instantclient-sdk.zip: sha256 $sha, expected $env:ORACLE_SDK_SHA256" }
+          Expand-Archive instantclient-sdk.zip -DestinationPath .
+          Move-Item instantclient_* instantclient
+          Get-ChildItem instantclient\sdk | Select-Object -ExpandProperty Name
+
+      - name: Set version
+        if: inputs.version != ''
+        shell: pwsh
+        working-directory: php-src
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:VERSION -notmatch '^(\d+)\.(\d+)\.(\d+)(-pl\d+)?$') { throw "unexpected version $env:VERSION" }
+          [int]$major, [int]$minor, [int]$release = $Matches[1], $Matches[2], $Matches[3]
+          $extra = $Matches[4]
+          $patches = @(
+            @{ File = 'configure.in'; From = '(?m)^PHP_MAJOR_VERSION=\d+$'; To = "PHP_MAJOR_VERSION=$major" },
+            @{ File = 'configure.in'; From = '(?m)^PHP_MINOR_VERSION=\d+$'; To = "PHP_MINOR_VERSION=$minor" },
+            @{ File = 'configure.in'; From = '(?m)^PHP_RELEASE_VERSION=\d+$'; To = "PHP_RELEASE_VERSION=$release" },
+            @{ File = 'configure.in'; From = '(?m)^PHP_EXTRA_VERSION="[^"]*"$'; To = "PHP_EXTRA_VERSION=`"$extra`"" },
+            @{ File = 'main/php_version.h'; From = '#define PHP_MAJOR_VERSION \d+'; To = "#define PHP_MAJOR_VERSION $major" },
+            @{ File = 'main/php_version.h'; From = '#define PHP_MINOR_VERSION \d+'; To = "#define PHP_MINOR_VERSION $minor" },
+            @{ File = 'main/php_version.h'; From = '#define PHP_RELEASE_VERSION \d+'; To = "#define PHP_RELEASE_VERSION $release" },
+            @{ File = 'main/php_version.h'; From = '#define PHP_EXTRA_VERSION "[^"]*"'; To = "#define PHP_EXTRA_VERSION `"$extra`"" },
+            @{ File = 'main/php_version.h'; From = '#define PHP_VERSION "[^"]*"'; To = "#define PHP_VERSION `"$env:VERSION`"" },
+            @{ File = 'main/php_version.h'; From = '#define PHP_VERSION_ID \d+'; To = "#define PHP_VERSION_ID $($major * 10000 + $minor * 100 + $release)" }
+          )
+          foreach ($p in $patches) {
+            $content = Get-Content $p.File -Raw
+            $count = ([regex]::Matches($content, $p.From)).Count
+            if ($count -ne 1) { throw "$($p.File): '$($p.From)' matched $count times" }
+            Set-Content $p.File ([regex]::Replace($content, $p.From, $p.To)) -NoNewline
+          }
+          git diff
+
+      # The snapshot template of the release zips (C:\deps\template, found by configure):
+      # its folders become extras\ssl and extras\mibs, as in the official 5.6 zips
+      - name: Snapshot template
+        if: inputs.package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\deps\template\ssl, C:\deps\template\mibs | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\openssl-1.1.1w\apps\openssl.cnf" C:\deps\template\ssl\
+          Copy-Item net-snmp\mibs\*.txt C:\deps\template\mibs\
+          "$((Get-ChildItem C:\deps\template\mibs).Count) MIB files"
+
+      - name: Build
+        id: build
+        shell: cmd
+        working-directory: php-src
+        run: |
+          if "${{ inputs.arch }}"=="x64" (set VCARCH=x86_amd64) else (set VCARCH=x86)
+          call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" %VCARCH% || exit /b 1
+          set PATH=C:\php-sdk\bin;%PATH%
+          bison --version | findstr /c:"bison"
+          re2c --version
+          if "${{ inputs.ts }}"=="nts" (set ZTS=--disable-zts) else (set ZTS=--enable-zts)
+          if "${{ inputs.debug }}"=="true" set ZTS=%ZTS% --enable-debug
+          call buildconf.bat || exit /b 1
+          rem The options of the official 5.6.40 builds, without the debug pack and PGO
+          call configure.bat --enable-snapshot-build --disable-debug-pack %ZTS% --disable-isapi --disable-nsapi --without-mssql --without-pdo-mssql --without-pi3web --with-pdo-oci=..\instantclient\sdk,shared --with-oci8-12c=..\instantclient\sdk,shared --with-enchant=shared --enable-com-dotnet=shared --with-mcrypt=static --without-analyzer --with-php-build=C:\deps || exit /b 1
+          rem /K: keep building the other targets after an error, to list every error in one run
+          nmake /K > ..\nmake.log 2>&1
+          set NMAKE_EXIT=%ERRORLEVEL%
+          type ..\nmake.log
+          if not "%NMAKE_EXIT%"=="0" exit /b %NMAKE_EXIT%
+          if not "${{ inputs.package }}"=="true" exit /b 0
+          rem Zips of the binaries, the devel pack and the test pack, with mkdist.php
+          nmake snap > ..\snap.log 2>&1
+          set SNAP_EXIT=%ERRORLEVEL%
+          type ..\snap.log
+          exit /b %SNAP_EXIT%
+
+      - name: Compile errors
+        if: failure()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path nmake.log)) { return }
+          $errors = Select-String -Path nmake.log -Pattern '^(\S+)\((\d+)\) : (fatal )?error (C\d+): (.*)$' | ForEach-Object { $_.Matches[0] }
+          $summary = @('## Compile errors', '', "$($errors.Count) errors in $(@($errors | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique).Count) files", '')
+          foreach ($file in $errors | Group-Object { $_.Groups[1].Value }) {
+            $lines = ($file.Group | ForEach-Object { $_.Groups[2].Value } | Sort-Object { [int]$_ } -Unique) -join ', '
+            $first = $file.Group[0]
+            $summary += "- ``$($file.Name)`` lines $lines (first: $($first.Groups[4].Value) $($first.Groups[5].Value))"
+          }
+          $summary += '', 'Link failures:', '', '```'
+          $summary += Select-String -Path nmake.log -Pattern 'fatal error LNK\d+' | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
+          $summary += '```', '', 'Unresolved symbols:', '', '```'
+          $summary += (Select-String -Path nmake.log -Pattern 'unresolved external symbol (\S+)' | ForEach-Object { "$($_.Line.Split(' :')[0]) $($_.Matches[0].Groups[1].Value)" } | Select-Object -Unique -First 60)
+          $summary += '```'
+          $summary | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $summary
+
+      # What the binaries are and load: from the zip of a release, from the build directory otherwise
+      - name: Check the binaries
+        if: '!inputs.debug'
+        shell: pwsh
+        working-directory: php-src
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          $build = Get-ChildItem . -Recurse -Filter php.exe | Where-Object { $_.FullName -match '\\Release(_TS)?\\php\.exe$' } | Select-Object -First 1 | ForEach-Object { $_.Directory.FullName }
+          if (-not $build) { throw 'php.exe not built' }
+          $version = (Select-String -Path main\php_version.h -Pattern '#define PHP_VERSION "([^"]+)"').Matches[0].Groups[1].Value
+          $nts = if ('${{ inputs.ts }}' -eq 'nts') { '-nts' } else { '' }
+          if ($env:PACKAGE -eq 'true') {
+            $zip = Join-Path $build "php-$version$nts-Win32-VC11-${{ inputs.arch }}.zip"
+            $devel = Join-Path $build "php-devel-pack-$version$nts-Win32-VC11-${{ inputs.arch }}.zip"
+            foreach ($f in $zip, $devel) { if (-not (Test-Path $f)) { throw "$(Split-Path $f -Leaf) not made" } }
+            $dir = Join-Path $env:RUNNER_TEMP php
+            Expand-Archive $zip -DestinationPath $dir
+            $ext = Join-Path $dir ext
+            # Not the OpenSSL 1.0 DLLs of the pack; openssl.cnf and the MIB files in extras
+            foreach ($f in 'libeay32.dll', 'ssleay32.dll') { if (Test-Path (Join-Path $dir $f)) { throw "$f shipped" } }
+            if (-not (Test-Path (Join-Path $dir 'extras\ssl\openssl.cnf'))) { throw 'extras\ssl\openssl.cnf missing' }
+            $mibs = @(Get-ChildItem (Join-Path $dir 'extras\mibs') -Filter *.txt -ErrorAction SilentlyContinue).Count
+            if ($mibs -lt 50) { throw "extras\mibs: $mibs MIB files" }
+            Get-ChildItem $dir | Format-Table Name, Length
+          } else {
+            $dir = $build; $ext = $build
+            $env:PATH = "C:\deps\bin;$env:PATH"
+          }
+          $php = Join-Path $dir php.exe
+          # MIB files for php_snmp, as extras\mibs of the zips
+          $env:MIBDIRS = if ($env:PACKAGE -eq 'true') { Join-Path $dir 'extras\mibs' } else { "$env:GITHUB_WORKSPACE\net-snmp\mibs" }
+
+          $info = & $php -n -i | Out-String
+          $expected = [ordered]@{
+            'PHP Version' = $version
+            'Compiler' = 'MSVC11 (Visual C++ 2012)'
+            'Architecture' = '${{ inputs.arch }}'
+            'Thread Safety' = $(if ('${{ inputs.ts }}' -eq 'ts') { 'enabled' } else { 'disabled' })
+          }
+          foreach ($key in $expected.Keys) {
+            $line = ($info -split "`r?`n" | Where-Object { $_ -like "$key =>*" } | Select-Object -First 1)
+            Write-Host $line
+            if (-not $line -or $line.Trim() -ne "$key => $($expected[$key])") { throw "$key mismatch, expected '$($expected[$key])'" }
+          }
+
+          # Every extension loads without any startup warning, but those that need client
+          # libraries PHP does not ship (Firebird, Sybase, Oracle), as the official smoke
+          # test. mbstring first: php_exif.dll imports php_mbstring.dll ("Must be after
+          # mbstring as it depends on it", says php.ini).
+          $loadArgs = @("extension_dir=$ext")
+          $skipped = 'php_interbase.dll', 'php_pdo_firebird.dll', 'php_sybase_ct.dll', 'php_pdo_oci.dll'
+          foreach ($dll in Get-ChildItem $ext -Filter 'php_*.dll' | Sort-Object { $_.Name -ne 'php_mbstring.dll' }, Name) {
+            if ($dll.Name -in $skipped -or $dll.Name -like 'php_oci8*.dll') { continue }
+            $directive = if ($dll.Name -eq 'php_opcache.dll') { 'zend_extension' } else { 'extension' }
+            $loadArgs += "$directive=$($dll.FullName)"
+          }
+          $count = $loadArgs.Count - 1
+          $loadArgs = $loadArgs | ForEach-Object { '-d', $_ }
+          $out = (& $php -n @loadArgs -d opcache.enable_cli=1 -r "echo opcache_get_status() === false ? 'KO' : 'ok';" 2>&1 | Out-String).Trim()
+          Write-Host "$count extensions: $out"
+          if ($out -ne 'ok') { throw 'extensions did not load cleanly' }
+          foreach ($dll in 'php_oci8_12c.dll', 'php_pdo_oci.dll') { if (-not (Test-Path (Join-Path $ext $dll))) { throw "$dll not built" } }
+
+          # The libraries built here are the ones the binaries use
+          $modules = & $php -n @loadArgs -i | Out-String
+          $want = @(
+            @{ What = 'OpenSSL'; Line = 'OpenSSL Library Version => OpenSSL ' + ($env:OPENSSL_URL -replace '^.*/openssl-([0-9a-z.]+)\.tar\.gz$', '$1') },
+            @{ What = 'curl'; Line = 'cURL Information => ' + ($env:CURL_URL -replace '^.*/curl-([0-9.]+)\.tar\.gz$', '$1') },
+            @{ What = 'curl SSL'; Line = 'SSL Version => OpenSSL/' + ($env:OPENSSL_URL -replace '^.*/openssl-([0-9a-z.]+)\.tar\.gz$', '$1') },
+            @{ What = 'libssh2'; Line = 'libSSH Version => libssh2/' + ($env:LIBSSH2_URL -replace '^.*/libssh2-([0-9.]+)\.tar\.gz$', '$1') },
+            @{ What = 'zlib'; Line = 'Compiled Version => ' + ($env:ZLIB_URL -replace '^.*/zlib-([0-9.]+)\.tar\.gz$', '$1') },
+            @{ What = 'libpq'; Line = 'PostgreSQL(libpq) Version => ' + ($env:POSTGRESQL_URL -replace '^.*/postgresql-([0-9.]+)\.tar\.gz$', '$1') },
+            @{ What = 'net-snmp'; Line = "NET-SNMP Version => $env:NETSNMP_VERSION" },
+            # LDAP_VENDOR_VERSION: 20447 for 2.4.47
+            @{ What = 'OpenLDAP'; Line = 'Vendor Version => ' + ($env:OPENLDAP_VERSION.Split('.') | ForEach-Object -Begin { $v = 0 } -Process { $v = $v * 100 + [int]$_ } -End { $v }) }
+          )
+          foreach ($w in $want) {
+            # OpenSSL adds its release date after the version
+            $found = $modules -split "`r?`n" | Where-Object { $_.Trim() -eq $w.Line -or $_.Trim().StartsWith("$($w.Line) ") }
+            Write-Host "$($w.What): $(if ($found) { 'ok' } else { 'MISSING' }) ($($w.Line))"
+            if (-not $found) { throw "$($w.What): '$($w.Line)' not in phpinfo()" }
+          }
+
+          # Imported DLLs: only the VC11 C runtime, and nothing tied to OpenSSL 1.0
+          $env:PATH = "C:\Program Files (x86)\Microsoft Visual Studio 11.0\Common7\IDE;$env:PATH"
+          $dumpbin = 'C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\bin\dumpbin.exe'
+          $bad = @()
+          foreach ($f in @(Get-ChildItem $dir -Filter *.dll) + @(Get-ChildItem $dir -Filter *.exe) + @(Get-ChildItem $ext -Filter *.dll)) {
+            $imports = & $dumpbin /nologo /dependents $f.FullName 2>&1 | Select-String '^\s+\S+\.dll$' | ForEach-Object { $_.Line.Trim().ToLower() }
+            $wrong = $imports | Where-Object { $_ -in 'libeay32.dll', 'ssleay32.dll' -or ($_ -match '^(msvcr|msvcp|vcruntime)\d+\.dll$' -and $_ -notin 'msvcr110.dll', 'msvcp110.dll') }
+            if ($wrong) { $bad += "$($f.Name): $($wrong -join ', ')" }
+          }
+          if ($bad) { $bad; throw 'unexpected imports' }
+          'imports: ok'
+
+      # Also after a failed check, as long as PHP was built
+      - name: Tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && inputs.tests != '' && !inputs.debug }}
+        timeout-minutes: 20
+        shell: pwsh
+        working-directory: php-src
+        run: |
+          $out = Get-ChildItem . -Recurse -Filter php.exe | Where-Object { $_.FullName -match '\\Release(_TS)?\\php\.exe$' } | Select-Object -First 1 | ForEach-Object { $_.Directory.FullName }
+          $env:PATH = "$out;C:\deps\bin;$env:PATH"
+          # MIB files for php_snmp, as the extras/mibs folder of the zips
+          $env:MIBDIRS = "$env:GITHUB_WORKSPACE\net-snmp\mibs"
+          $env:TEST_PHP_EXECUTABLE = "$out\php.exe"
+          $env:NO_INTERACTION = '1'
+          $env:REPORT_EXIT_STATUS = '0'
+          $list = foreach ($pattern in '${{ inputs.tests }}'.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) {
+            Get-ChildItem $pattern -Recurse -Filter *.phpt | ForEach-Object { Resolve-Path -Relative $_.FullName }
+          }
+          $list | Set-Content tests.txt
+          "$(@($list).Count) tests"
+          # The extensions come from a php.ini found through PHPRC, not from -d options:
+          # the tests that start a second PHP (fake MySQL server, TLS server) pass the
+          # -d options on, and Windows mangles the quoted extension_dir on the way.
+          # Only the extensions that were built, or every test fails on a startup warning
+          @("extension_dir=`"$out`"") + @(
+            'php_openssl.dll', 'php_mysqli.dll', 'php_mbstring.dll', 'php_exif.dll', 'php_imap.dll', 'php_curl.dll' |
+              Where-Object { Test-Path "$out\$_" } | ForEach-Object { "extension=$_" }
+          ) | Set-Content "$out\php.ini"
+          Get-Content "$out\php.ini"
+          $env:PHPRC = $out
+          # openssl_pkey_new() and openssl_csr_new() need an openssl.cnf: OPENSSL_CONF, as
+          # the release notes tell, with the one the zips ship in extras\ssl
+          $env:OPENSSL_CONF = "$env:RUNNER_TEMP\openssl-1.1.1w\apps\openssl.cnf"
+          & "$out\php.exe" -n run-tests.php -p "$out\php.exe" -q --set-timeout 60 -r tests.txt *> run-tests.log
+          $log = Get-Content run-tests.log
+          $summary = @('## Tests', '', '```')
+          $summary += $log | Select-String -Pattern '^(Number of tests|Tests skipped|Tests warned|Tests failed|Expected fail|Tests passed)' | ForEach-Object { $_.Line }
+          $summary += '```', '', 'Failed tests:', '', '```'
+          $summary += $log | Select-String -Pattern '^(FAIL|BORK|LEAK)' | ForEach-Object { $_.Line } | Select-Object -First 80
+          $summary += '```'
+          $summary | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $summary
+
+      - name: SBOM
+        if: inputs.package
+        shell: pwsh
+        working-directory: php-src
+        env:
+          ARCH: ${{ inputs.arch }}
+          TS: ${{ inputs.ts }}
+        run: |
+          $build = Get-ChildItem . -Recurse -Filter php.exe | Where-Object { $_.FullName -match '\\Release(_TS)?\\php\.exe$' } | Select-Object -First 1 | ForEach-Object { $_.Directory.FullName }
+          $version = (Select-String -Path main\php_version.h -Pattern '#define PHP_VERSION "([^"]+)"').Matches[0].Groups[1].Value
+          $nts = if ($env:TS -eq 'nts') { '-nts' } else { '' }
+          $zip = Join-Path $build "php-$version$nts-Win32-VC11-$env:ARCH.zip"
+          $env:RELEASE_URL = "${{ github.server_url }}/${{ github.repository }}/releases/download/php-$version"
+          python "$env:GITHUB_WORKSPACE\eol\.github\scripts\sbom56.py" $zip . '${{ inputs.repo }}' '${{ inputs.sha }}'
+          if ($LASTEXITCODE) { throw 'SBOM failed' }
+          $dist = "$env:GITHUB_WORKSPACE\dist"
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          Copy-Item $zip, "$zip.cdx.json", (Join-Path $build "php-devel-pack-$version$nts-Win32-VC11-$env:ARCH.zip") $dist
+          Get-ChildItem $dist | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())" }
+
+      - name: Upload the zips
+        if: inputs.package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: dist/*
+          if-no-files-found: error
+
+      # The logs, and the binaries of a trial; for a release, only when the job failed
+      - name: Upload the build and the logs
+        if: always() && (!inputs.package || failure())
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: php56-logs-${{ inputs.arch }}-${{ inputs.ts }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/vs2012/*.log
+            ${{ runner.temp }}/openssl-build.log
+            ${{ runner.temp }}/libssh2-build.log
+            ${{ runner.temp }}/curl-build.log
+            ${{ runner.temp }}/zlib-build.log
+            ${{ runner.temp }}/libpq-build.log
+            nmake.log
+            snap.log
+            openldap-build.log
+            netsnmp-build.log
+            php-src/run-tests.log
+            php-src/**/*.diff
+            php-src/config.nice.bat
+            php-src/Makefile
+            php-src/**/Release*/*.exe
+            php-src/**/Release*/*.dll

@@ -1190,52 +1190,48 @@
     "branch": "5.6",
     "note": "Same change as official cb68a63 on 5.6's char * schemes, as in the 7.2 backport 1125e1a: use_ssl comes from a strcasecmp() of the whole scheme with 'https' and 'ftps', so mixed-case HTTPS:// and FTPS:// URLs no longer fall back to plaintext. The http wrapper still reaches this line only for an http or https scheme (case-insensitive), and every FTP operation goes through php_ftp_fopen_connect()."
   },
-  "185bbdb095f2c1911d942bcfc5f3af56921b212e": {
+  "9fce29594c1443f655b35ab8a77f6a6416f339dd": {
     "branch": "5.6",
-    "note": "Ours, proposed upstream (remicollet/php-src-security#47): VC11 compatibility of dae0e5c (GHSA-h35g). length_len and the 'to' pointers of ps_fetch_time(), ps_fetch_date() and ps_fetch_datetime() are declared at the start of their block, assigned where they were; the over-read checks of ps_fetch_from_1_to_8_bytes() and ps_fetch_string() move after DBG_ENTER(), which declares variables in debug builds, and leave with DBG_VOID_RETURN. Release builds behave the same; the 13 GHSA-h35g tests pass in all four variants."
+    "note": "Ours, merged upstream (remicollet/php-src-security#47, same change as 185bbdb): VC11 compatibility of dae0e5c (GHSA-h35g). length_len and the 'to' pointers of ps_fetch_time(), ps_fetch_date() and ps_fetch_datetime() are declared at the start of their block, assigned where they were; the over-read checks of ps_fetch_from_1_to_8_bytes() and ps_fetch_string() move after DBG_ENTER(), which declares variables in debug builds, and leave with DBG_VOID_RETURN. Release builds behave the same; the 13 GHSA-h35g tests pass in all four variants."
   },
-  "a6230e6e22f3f0dfa8cdcae2b4eea8b955fb76aa": {
+  "58e8bfa3259d58572ffb2ed3d3277fe89f98368f": {
     "branch": "5.6",
-    "note": "Ours, proposed upstream (remicollet/php-src-security#47): VC11 compatibility of 7a82a61. null_bytes is declared with the other variables of php_mysqlnd_rowp_read_binary_protocol() and assigned where it was; no other change."
+    "note": "Ours, merged upstream (remicollet/php-src-security#47, same change as a6230e6): VC11 compatibility of 7a82a61. null_bytes is declared with the other variables of php_mysqlnd_rowp_read_binary_protocol() and assigned where it was; no other change."
   },
-  "3e136e0abc9c27232a835f4362bfe50ba5e5eac3": {
+  "7ccb09cfac8930c8880a76d40a0ddfef2962c24b": {
     "branch": "5.6",
-    "note": "Ours, proposed upstream (remicollet/php-src-security#47): VC11 compatibility of ec0107a. remaining_size and auth_protocol are declared at the start of their block in php_mysqlnd_greet_read() and assigned where they were; no other change."
+    "note": "Ours, merged upstream (remicollet/php-src-security#47, same change as 3e136e0): VC11 compatibility of ec0107a. remaining_size and auth_protocol are declared at the start of their block in php_mysqlnd_greet_read() and assigned where they were; no other change."
   },
-  "9f7739ad6bfe3c588bf7c39845b052ab5e60d2c5": {
+  "cf4f9ebc21ca43c667c02d386dd7a1862677df5c": {
     "branch": "5.6",
-    "note": "Ours, proposed upstream (remicollet/php-src-security#47): VC11 compatibility of d568b6b (GHSA-fpwc). The variables of the loop body of strip_header() and those of the redirect block (new_resource, default_port, same_origin, new_flags) are declared at the start of their block; same statements in the same order. The GHSA-fpwc, GHSA-hgf5 and bug79265 http tests pass in all four variants."
+    "note": "Ours, merged upstream (remicollet/php-src-security#47, same change as 9f7739a): VC11 compatibility of d568b6b (GHSA-fpwc). The variables of the loop body of strip_header() and those of the redirect block (new_resource, default_port, same_origin, new_flags) are declared at the start of their block; same statements in the same order. The GHSA-fpwc, GHSA-hgf5 and bug79265 http tests pass in all four variants."
   },
-  "a6dd570e2489af14c79c52d7b3058029fabf6e5b": {
+  "960c29f6ec51e742aa1645373cc40041afdd85a8": {
     "branch": "5.6",
-    "note": "Ours, proposed upstream (remicollet/php-src-security#47): the two error paths that 1d03455 (GHSA-j3wh) adds to phar_parse_tarfile() call phar_destroy_phar_data() without TSRMLS_CC, which broke every ZTS build; TSRMLS_CC is added, as on the other calls of the function. The three GHSA-j3wh tests pass in TS and NTS."
+    "note": "Ours, merged upstream (remicollet/php-src-security#47, same change as a6dd570): the two error paths that 1d03455 (GHSA-j3wh) adds to phar_parse_tarfile() call phar_destroy_phar_data() without TSRMLS_CC, which broke every ZTS build; TSRMLS_CC is added, as on the other calls of the function. The three GHSA-j3wh tests pass in TS and NTS."
   },
-  "2764f3cbb17ea1db26236f358bd85192f4083b9e": {
+  "bb82dabfff8de3cb56b3f45cc0cfcc3f30428e80": {
     "branch": "5.6",
-    "note": "Ours, to propose upstream: fixes the 7dffbc1 backport of bug #78793 for 5.6, which still compiles the MN_OFFSET_GUESS code for Canon maker notes (7.2 leaves it out, 134047d). An entry whose offset is past data_len is refused with a warning, before data_len - offset can wrap; php-5.6.40 never reached that state. bug78793_guess.phpt builds such a maker note: with the fix the entries past the data are absent, without it entry 9 is read from past the 122-byte maker note."
+    "note": "Ours, proposed upstream (remicollet/php-src-security#48, rebased from 2764f3c): fixes the 7dffbc1 backport of bug #78793 for 5.6, which still compiles the MN_OFFSET_GUESS code for Canon maker notes (7.2 leaves it out, 134047d). An entry whose offset is past data_len is refused with a warning, before data_len - offset can wrap; php-5.6.40 never reached that state. bug78793_guess.phpt builds such a maker note: with the fix the entries past the data are absent, without it entry 9 is read from past the 122-byte maker note."
   },
-  "c211937d3357496c161f408114757f361610fc2b": {
+  "28712c0ffb28055c44fd615f4c8d8ae4ee440e2d": {
     "branch": "5.6",
-    "note": "Ours, to propose upstream: in the type.parameters and disposition loops of the top-level body of imap_mail_compose(), the key is now fetched before CHECK_HEADER_INJECTION(key) (it was checked first, uninitialised on the first pass, and the last name never), and before the parameter is allocated, so that a rejected name leaks nothing. The multipart loops already fetched it first. bug80710_3.phpt puts the injected name last in both loops."
+    "note": "Ours, proposed upstream (remicollet/php-src-security#48, rebased from c211937): in the type.parameters and disposition loops of the top-level body of imap_mail_compose(), the key is now fetched before CHECK_HEADER_INJECTION(key) (it was checked first, uninitialised on the first pass, and the last name never), and before the parameter is allocated, so that a rejected name leaks nothing. The multipart loops already fetched it first. bug80710_3.phpt puts the injected name last in both loops."
   },
-  "385cebd266e30742aee404c211d65c388dd91019": {
+  "202678bac2703b3ad9a10cf0e5a5bd82302bf6d9": {
     "branch": "5.6",
-    "note": "Port of php-src e840071 (part of the 7.0 port to OpenSSL 1.1, missing from 1633657): with OpenSSL 1.1 and later, the request is duplicated with X509_REQ_dup() before X509_REQ_get_pubkey() and freed after, so that openssl_csr_get_public_key() no longer returns the private key given to openssl_csr_new() in the same script. Same lines as the official commit, plus the NULL check of the key that 7.0 already had (5.6 registered a NULL key). openssl_csr_get_public_key_private.phpt checks that the key has no 'd'."
+    "note": "Ours, proposed upstream (remicollet/php-src-security#48, rebased from 385cebd): Port of php-src e840071 (part of the 7.0 port to OpenSSL 1.1, missing from 1633657): with OpenSSL 1.1 and later, the request is duplicated with X509_REQ_dup() before X509_REQ_get_pubkey() and freed after, so that openssl_csr_get_public_key() no longer returns the private key given to openssl_csr_new() in the same script. Same lines as the official commit, plus the NULL check of the key that 7.0 already had (5.6 registered a NULL key). openssl_csr_get_public_key_private.phpt checks that the key has no 'd'."
   },
-  "888ebe0736853de400aaf1d24c2fce1229d1ed3d": {
+  "f4e8875cf3567ae8c1342167b0b7e06ae4854d90": {
     "branch": "5.6",
-    "note": "Ours, to propose upstream: phar_call_openssl_signverify(), the path of builds without native OpenSSL in phar (Windows), now reads Z_BVAL_P(retval_ptr) before efree(retval_ptr), as its IS_LONG branch does; the bug is in php-5.6.40 (7.0 keeps the return value on the stack). Only openssl_sign() returns a bool, so signing failed at random and verification was not affected. phar_setsignaturealgo_openssl_repeat.phpt signs 100 times."
+    "note": "Ours, proposed upstream (remicollet/php-src-security#48, rebased from 888ebe0): phar_call_openssl_signverify(), the path of builds without native OpenSSL in phar (Windows), now reads Z_BVAL_P(retval_ptr) before efree(retval_ptr), as its IS_LONG branch does; the bug is in php-5.6.40 (7.0 keeps the return value on the stack). Only openssl_sign() returns a bool, so signing failed at random and verification was not affected. phar_setsignaturealgo_openssl_repeat.phpt signs 100 times."
   },
-  "2530d40ce9cbe12a22a83f3e2dc79c4f4ce0ab1e": {
+  "07f326c8e78324b8b970de7a54f0e55f530e7533": {
     "branch": "5.6",
-    "note": "Ours, to propose upstream: multipart_buffer_read_body() no longer grows a value past INT_MAX - 1 bytes, the largest PHP 5 string, so that total_bytes + read_bytes + 1 cannot wrap on 64-bit builds (a41cbed made the lengths unsigned int); the value is dropped with a warning and the rest of the part is still read, so that the next parts are parsed. No test: it takes a 2 GiB field."
+    "note": "Ours, proposed upstream (remicollet/php-src-security#48, rebased from 2530d40): multipart_buffer_read_body() no longer grows a value past INT_MAX - 1 bytes, the largest PHP 5 string, so that total_bytes + read_bytes + 1 cannot wrap on 64-bit builds (a41cbed made the lengths unsigned int); the value is dropped with a warning and the rest of the part is still read, so that the next parts are parsed. No test: it takes a 2 GiB field."
   },
-  "d1b24d6c175d7ca28fbbbc150e315b15f83f4349": {
+  "9c4bf0017a6818e87cfce050260823815715e071": {
     "branch": "5.6",
-    "note": "Ours, to propose upstream: 5.6 port of 114dbb7 after the 7.3 port 8ea25e2 (reviewed) and 06a3234. Same added checks, in 5.6 code: bounded php_mysqlnd_net_field_length() and _ll() (MYSQLND_INVALID_NET_FIELD_LENGTH, MYSQLND_OPTIONAL_UINT64_T) and all their callers in the readers and ps_codec, BAIL_IF_NOT_ENOUGH_DATA_EX() before the reads of the greeting (with the rest of the scramble, which 06a3234 left out), auth, OK, EOF, result set header, field (13 fixed bytes), prepare, change user and sha256 readers, NUL-terminated server version and plugin names, an EOF row of 5 bytes, and the release of what the statement owns in the error path of mysqlnd_stmt_prepare_read_eof() (also the connection reference of the result, as in 8ea25e2). Kept from 5.6: Sury's stricter OK message check (7a82a61 and f10baba) and the default value of COM_FIELD_LIST fields, which 5.6 still reads for mysql_list_fields(), now with the bounded decoder. NEWS lists the advisory as fixed. The 34 tests that apply to 5.6 (all but caching_sha2_password) and their fake server scenarios, in PHP 5 syntax, with SKIPIF."
-  },
-  "61cd630a9156112cba47ec8dbb6a63bf671b9856": {
-    "branch": "5.6",
-    "note": "Ours, to propose upstream: follow-up of d1b24d6. In php_mysqlnd_rset_field_read() the length byte of the fixed block is read after a one-byte check and its 'Expected 12' warning comes before the check of the 13 bytes of the block, as in 114dbb7 (d1b24d6 checked the 13 bytes first, as 06a3234). The tests get the output of 5.6: the COM_QUIT that the fake server reports after 'done!', 'INIT_DB's OK packet' and 'Error while reading a row' in 5.6 wording, no generic warning where Sury's OK message check (f10baba) bails first, and a skip of the sha256 tests when mysqlnd has no sha256_password plugin."
+    "note": "Ours, proposed upstream (remicollet/php-src-security#48, d1b24d6, 883374c and 61cd630 squashed, same tree as 61cd630): 5.6 port of 114dbb7 after the 7.3 port 8ea25e2 (reviewed) and 06a3234. Same added checks, in 5.6 code: bounded php_mysqlnd_net_field_length() and _ll() (MYSQLND_INVALID_NET_FIELD_LENGTH, MYSQLND_OPTIONAL_UINT64_T) and all their callers in the readers and ps_codec, BAIL_IF_NOT_ENOUGH_DATA_EX() before the reads of the greeting (with the rest of the scramble, which 06a3234 left out), auth, OK, EOF, result set header, field (the length byte of the 13-byte fixed block read after a one-byte check, its 'Expected 12' warning before the check of the whole block, as in 114dbb7), prepare, change user and sha256 readers, NUL-terminated server version and plugin names, an EOF row of 5 bytes, and the release of what the statement owns in the error path of mysqlnd_stmt_prepare_read_eof() (also the connection reference of the result, as in 8ea25e2). Kept from 5.6: Sury's stricter OK message check (7a82a61 and f10baba) and the default value of COM_FIELD_LIST fields, which 5.6 still reads for mysql_list_fields(), now with the bounded decoder. NEWS lists the advisory as fixed. The 34 tests that apply to 5.6 (all but caching_sha2_password) and their fake server scenarios, in PHP 5 syntax, with SKIPIF and the output of 5.6: the COM_QUIT that the fake server reports after 'done!', 'INIT_DB's OK packet' and 'Error while reading a row' in 5.6 wording, no generic warning where Sury's OK message check (f10baba) bails first, and a skip of the sha256 tests when mysqlnd has no sha256_password plugin."
   }
 }

@@ -106,5 +106,24 @@
     "upstream_refs": {
       "PHP-7.2": "2d3d72412a6734e19a38ed10f385227a6238e4a6"
     }
+  },
+  "5.6": {
+    "php_src_repo": "Jamalofski/php-src-security",
+    "php_src_branch": "eol-fixes-5.6-security",
+    "php_src_sha": "9c4bf0017a6818e87cfce050260823815715e071",
+    "base_tag": "php-5.6.40",
+    "base_commit": "05fb10165081cb4fb55a9943b44cab62c627db7a",
+    "base_exceptions": [
+      "NEWS",
+      "configure.in",
+      "main/php_version.h"
+    ],
+    "base_version": "5.6.40",
+    "patch_level": 1,
+    "compiler": "Visual C++ 2012",
+    "build_provider": false,
+    "upstream_refs": {
+      "PHP-5.6": "05fb10165081cb4fb55a9943b44cab62c627db7a"
+    }
   }
 }

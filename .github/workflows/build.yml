@@ -7,7 +7,7 @@ on:
       branch:
         description: PHP branch, as listed in versions.json
         type: choice
-        options: ['8.1', '8.0', '7.4', '7.3', '7.2']
+        options: ['8.1', '8.0', '7.4', '7.3', '7.2', '5.6']
       release:
         description: Publish a GitHub release with the binaries
         type: boolean
@@ -72,6 +72,7 @@ jobs:
 
   build:
     name: Build ${{ inputs.branch }} ${{ matrix.arch }} ${{ matrix.ts }}
+    if: inputs.branch != '5.6'
     needs: config
     strategy:
       fail-fast: false
@@ -283,9 +284,33 @@ jobs:
           Write-Host $out
           if ($out -ne 'ok') { throw 'extensions did not load cleanly' }
 
+  # PHP 5.6: Visual C++ 2012 (VC11), the toolset of the official 5.6 releases, which
+  # php-windows-builder does not cover (it starts at 7.1). Same artifacts: binary zip,
+  # devel pack and CycloneDX SBOM, checked before upload.
+  build56:
+    name: Build 5.6 ${{ matrix.arch }} ${{ matrix.ts }}
+    if: inputs.branch == '5.6'
+    needs: config
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, x86]
+        ts: [nts, ts]
+    uses: ./.github/workflows/php56-vc11.yml
+    with:
+      repo: ${{ needs.config.outputs.php_src_repo }}
+      sha: ${{ needs.config.outputs.php_src_sha }}
+      arch: ${{ matrix.arch }}
+      ts: ${{ matrix.ts }}
+      version: ${{ needs.config.outputs.base_version }}${{ needs.config.outputs.version_suffix }}
+      package: true
+      artifact: php-${{ needs.config.outputs.base_version }}-${{ matrix.arch }}-${{ matrix.ts }}
+
   package:
     name: Checksums and release ${{ inputs.branch }}
-    needs: [config, build]
+    needs: [config, build, build56]
+    # One of the two build jobs is skipped; none may have failed
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -301,6 +326,8 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
+          # The zips only: the logs of a failed 5.6 job are artifacts too
+          pattern: php-${{ needs.config.outputs.base_version }}-*
           merge-multiple: true
 
       # Only what users download: the binary zips, their devel packs and CycloneDX SBOMs.
@@ -333,18 +360,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LATEST: ${{ needs.config.outputs.latest }}
+          BRANCH: ${{ inputs.branch }}
         run: |
           VERSION="${BASE_VERSION}${VERSION_SUFFIX}"
           LEVEL="${VERSION_SUFFIX#-pl}"
           REPO_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           TS_ZIP=$(cd dist && ls php-${VERSION}-Win32-*-x64.zip)
           NTS_ZIP=$(cd dist && ls php-${VERSION}-nts-Win32-*-x64.zip)
+          # Lines of the branch, each one ending with a newline
+          BRANCH_NOTES=""
+          if [ "$BRANCH" = "5.6" ]; then
+            BRANCH_NOTES="- Toolchain: Visual C++ 2012 (VC11), as the official 5.6 releases, by [\`php56-vc11.yml\`](${REPO_URL}/blob/${GITHUB_SHA}/.github/workflows/php56-vc11.yml); OpenSSL 1.1.1w and the libraries tied to it are rebuilt with it (versions in the SBOM)
+          - Runtime: [Visual C++ 2012 Update 4 redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist#visual-studio-2012-vc-110-update-4-no-longer-supported) (\`msvcr110.dll\`)
+          - OpenSSL: set \`OPENSSL_CONF\` to the \`extras\ssl\openssl.cnf\` of the zip, as with the official 5.6 builds, or \`openssl_pkey_new()\` and \`openssl_csr_new()\` fail
+          "
+          fi
           cat > notes.md <<EOF
           Unofficial Windows build of PHP ${BASE_VERSION} with security fixes. **Not an official PHP Group release.**
 
           - Version: \`${VERSION}\` (Patch Level ${LEVEL})
           - Which zip: \`${TS_ZIP}\` (Thread Safe) for Apache with mod_php, \`${NTS_ZIP}\` (NTS) for IIS, nginx or the command line; x86 zips for 32-bit servers.
-          - Source: [${PHP_SRC_REPO}@${PHP_SRC_SHA:0:7}](${GITHUB_SERVER_URL}/${PHP_SRC_REPO}/commit/${PHP_SRC_SHA})
+          ${BRANCH_NOTES}- Source: [${PHP_SRC_REPO}@${PHP_SRC_SHA:0:7}](${GITHUB_SERVER_URL}/${PHP_SRC_REPO}/commit/${PHP_SRC_SHA})
           - Fixes included: [PATCHES.md, Patch Level ${LEVEL}](${REPO_URL}/blob/${GITHUB_SHA}/PATCHES.md#php-${BASE_VERSION//./}-patch-level-${LEVEL}-${BASE_VERSION//./}-pl${LEVEL})
           - Built and tested by [run ${GITHUB_RUN_ID}](${REPO_URL}/actions/runs/${GITHUB_RUN_ID}) (GitHub keeps run logs for 90 days)
           - Checksums: \`SHA256SUMS\`
