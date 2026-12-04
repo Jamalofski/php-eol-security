@@ -110,7 +110,7 @@
   "5.6": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-5.6-security-backports-openssl11",
-    "php_src_sha": "3871f72247b82a71528da93ee8d512c947c3a4ec",
+    "php_src_sha": "4b327540305e4468802e752ed55db708277d9891",
     "base_tag": "php-5.6.40",
     "base_commit": "05fb10165081cb4fb55a9943b44cab62c627db7a",
     "base_exceptions": [

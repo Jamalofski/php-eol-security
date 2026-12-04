@@ -24,8 +24,8 @@ named "PHP 8.1.34 Patch Level 1", "Patch Level 2"…
   and 7.2, releases no longer carry the debug and test packs, which almost nobody
   downloaded.
 
-Current patch levels. Each one carries the php-src security fixes published since the
-end of life of the branch, as backported by Remi Collet and Ondřej Surý and listed in
+Current patch levels. Each one carries the php-src security fixes backported since the
+end of life of the branch by Remi Collet and Ondřej Surý, listed in
 [PATCHES.md](PATCHES.md). Binaries are attached to the
 [releases](https://github.com/Jamalofski/php-eol-security/releases).
 
@@ -36,37 +36,44 @@ end of life of the branch, as backported by Remi Collet and Ondřej Surý and li
 | 7.4 | **PHP 7.4.33 Patch Level 3** (`7.4.33-pl3`) | `vc15` (MSVC v141, Visual C++ 2017) |
 | 7.3 | **PHP 7.3.33 Patch Level 1** (`7.3.33-pl1`) | `vc15` (MSVC v141, Visual C++ 2017) |
 | 7.2 | **PHP 7.2.34 Patch Level 1** (`7.2.34-pl1`) | `vc15` (MSVC v141, Visual C++ 2017) |
+| 5.6 | **PHP 5.6.40 Patch Level 1** (`5.6.40-pl1`) | `VC11` (MSVC v110, Visual C++ 2012) |
 
 For 8.1, 8.0 and 7.4, patch level 1 carried only the fix for CVE-2026-109618 and
-CVE-2026-109619 that the PHP team published for these branches. 7.3 and 7.2 start at
-patch level 1 with all the backports of their branch.
+CVE-2026-109619 that the PHP team published for these branches. 7.3, 7.2 and 5.6 start
+at patch level 1 with all the backports of their branch.
+
+PHP 5.6 needs the
+[Visual C++ 2012 Update 4 redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist#visual-studio-2012-vc-110-update-4-no-longer-supported)
+(`msvcr110.dll`), as the official 5.6 builds, and `OPENSSL_CONF` set to the
+`extras\ssl\openssl.cnf` of the zip, or `openssl_pkey_new()` and `openssl_csr_new()` fail.
 
 ## Known issues
 
 - A `SoapClient` crashes ([php/php-src#25628](https://github.com/php/php-src/issues/25628))
   when loading a WSDL that imports a schema with a DOCTYPE, such as the W3C XMLDSIG
-  schema. It comes from the GHSA-4646-p932-gw34 fix, as in the official releases of
-  2026-11-19; php-src fixed it on 2026-11-30
+  schema. It comes from the GHSA-4646-p932-gw34 fix, in every current patch level as in
+  the official releases of 2026-11-19; php-src fixed it on 2026-11-30
   ([php/php-src@7d0baa8](https://github.com/php/php-src/commit/7d0baa8ae035620eee1b1f6187b3668cbfa3ac62)),
-  and the next patch level will include it.
+  and the next patch levels will include it once Remi Collet's branches have it.
 
 ## How it is built
 
 | | |
 |---|---|
-| Sources | the last official release of the branch plus the official php-src security fixes published since, as backported by Remi Collet and Ondřej Surý in [remicollet/php-src-security](https://github.com/remicollet/php-src-security) and checked commit by commit against php-src (see below); pinned per branch in [versions.json](versions.json). The only change made here is the version string |
-| Build Provider | `Jamal TANTAOUI (unofficial EOL security build) - https://github.com/Jamalofski/php-eol-security` (8.0 and later; PHP 7 has no such entry) |
+| Sources | the last official release of the branch plus the php-src security fixes backported since by Remi Collet and Ondřej Surý in [remicollet/php-src-security](https://github.com/remicollet/php-src-security) and checked commit by commit against php-src (see below); pinned per branch in [versions.json](versions.json). The only change made here is the version string |
+| Build Provider | `Jamal TANTAOUI (unofficial EOL security build) - https://github.com/Jamalofski/php-eol-security` (8.0 and later; PHP 7 and 5.6 have no such entry) |
 | Toolchain | the one of the official builds of the branch (table above), on `windows-2022` |
-| Build scripts | the official [php/php-windows-builder](https://github.com/php/php-windows-builder) (pinned commit): same configure flags and PGO as the official releases of the branch; for PHP 7, the workflow adds back OCI8 and PDO_OCI, which the PHP 7 releases shipped and the builder no longer enables |
+| Build scripts | the official [php/php-windows-builder](https://github.com/php/php-windows-builder) (pinned commit): same configure flags and PGO as the official releases of the branch; for PHP 7, the workflow adds back OCI8 and PDO_OCI, which the PHP 7 releases shipped and the builder no longer enables. The builder starts at 7.1: PHP 5.6 is built by [`php56-vc11.yml`](.github/workflows/php56-vc11.yml) as its official releases were, with Visual C++ 2012 installed from Microsoft's images, the PHP 5.x SDK and `nmake snap` |
 | Oracle SDK | OCI8 and PDO_OCI are built against the current Oracle Instant Client SDK, as the official builder does |
-| Dependencies | official packages from downloads.php.net for the branch. The package series of 7.3 and 7.2 stopped in 2020-2021 (OpenSSL 1.1.1l and 1.1.1g, curl 7.70.0 and 7.67.0, zlib 1.2.11): their builds take the newer vc15 packages of 7.4 for OpenSSL (1.1.1s, the last vc15 build published), curl, nghttp2, libssh2, libxml2 and zlib (`deps_overrides` in [versions.json](versions.json)), and the build checks the versions the binaries load |
-| SBOM | each binary zip comes with its CycloneDX SBOM (`.cdx.json`), produced by the official builder (from patch level 2; patch level 2 also had an SPDX copy) |
+| Dependencies | official packages from downloads.php.net for the branch. The package series of 7.3 and 7.2 stopped in 2020-2021 (OpenSSL 1.1.1l and 1.1.1g, curl 7.70.0 and 7.67.0, zlib 1.2.11): their builds take the newer vc15 packages of 7.4 for OpenSSL (1.1.1s, the last vc15 build published), curl, nghttp2, libssh2, libxml2 and zlib (`deps_overrides` in [versions.json](versions.json)), and the build checks the versions the binaries load. 5.6 takes the vc11 package of its official builds, tied to OpenSSL 1.0: OpenSSL 1.1.1w, zlib and the libraries that use OpenSSL (curl, libssh2, libpq, OpenLDAP, net-snmp) are rebuilt with Visual C++ 2012 from sources pinned by SHA-256, and the build checks the versions the binaries load |
+| SBOM | each binary zip comes with its CycloneDX SBOM (`.cdx.json`), produced by the official builder (from patch level 2; patch level 2 also had an SPDX copy), for 5.6 by [`sbom56.py`](.github/scripts/sbom56.py) |
 | Variants | x64 / x86, TS / NTS |
 
 ABI and CRT are those of the official builds of the branch: existing extension
 DLLs load as before.
 
-Everything is in [`.github/workflows/build.yml`](.github/workflows/build.yml). Each
+Everything is in [`.github/workflows/build.yml`](.github/workflows/build.yml), and
+[`php56-vc11.yml`](.github/workflows/php56-vc11.yml) for 5.6. Each
 release links the run that produced it; GitHub keeps run logs for 90 days.
 
 ## Verification of the sources
@@ -113,16 +120,16 @@ issue labelled `upstream-watch` when:
 - the backport branch a patch level is built from gets new commits;
 - the official `PHP-x.y` branch, or an official `PHP-x.y-*` fix branch, gets new commits,
   or a new fix branch appears;
-- Remi's PHP 5.6 branches get new commits: 5.6 is watched, not released, and its
-  `PHP-5.6-security-backports-openssl11` branch carries the backports of
-  CVE-2026-109618 and CVE-2026-109619 since 2026-11-20;
+- Remi's other PHP 5.6 branch, `PHP-5.6-security-backports` (OpenSSL 1.0 API), gets
+  new commits;
 - php-src publishes new security advisories.
 
 ## Limits
 
 - Only the fixes listed in [PATCHES.md](PATCHES.md). Bundled libraries stay at the
-  versions of the branch (OpenSSL 1.1.1, itself end-of-life, among others).
-- No build of PHP 7.1 or older.
+  versions of the branch (OpenSSL 1.1.1, itself end-of-life, among others), apart from
+  those rebuilt for 5.6.
+- No build of PHP 7.1, 7.0 or 5.5 and older.
 - Migrating to a supported PHP version remains the real fix.
 - Provided as is, without warranty.
 

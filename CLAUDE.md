@@ -25,7 +25,8 @@ Surý's to port.
    locally. Review every commit it reports and record the review in
    `verification/reviews.json`; rerun until it passes, and commit the reports.
 4. Update `PATCHES.md` (fixes from the NEWS of the branch, with their commits) and the table
-   of `README.md`.
+   of `README.md`. Release notes, `PATCHES.md` and the README say what a patch level
+   contains, never the fixes it lacks (Jamal, 2026-12-04).
 5. Run a validation build (`release=false`), then the release on Jamal's go. Check each
    release: assets against `SHA256SUMS`, one attestation per zip, one CycloneDX SBOM per
    binary zip, no debug or test pack.
@@ -44,9 +45,11 @@ library versions the binaries load.
 - The zips come from `nmake snap` (official layout, `extras\ssl\openssl.cnf`, `extras\mibs`),
   are checked (version, compiler, loaded library versions, imports) and get their SBOM from
   `.github/scripts/sbom56.py`.
-- Source: Remi's `PHP-5.6-security-backports-openssl11`. No 5.6 release before it has our
-  fixes of remicollet/php-src-security#48 and the fixes of 7.2 it lacks (GHSA-9f67-6fw4-hpfp,
-  GHSA-m8rr-4c36-8gq4, GHSA-v8xr-gpvj-cx9g, GHSA-pcmh-g36c-qc44, CVE-2026-9672).
+- Source: Remi's `PHP-5.6-security-backports-openssl11`, with our fixes of
+  remicollet/php-src-security#47 and #48. Remi backports only critical or important fixes to
+  5.6: five fixes of 7.2 are not in it (GHSA-9f67-6fw4-hpfp, GHSA-m8rr-4c36-8gq4,
+  GHSA-v8xr-gpvj-cx9g, GHSA-pcmh-g36c-qc44, CVE-2026-9672), and we do not port them (Jamal,
+  2026-12-04).
 - A build takes about 25 minutes per variant: try one variant with `php56-trial.yml`
   (`package: true`) before a full build.
 
