@@ -31,11 +31,11 @@ end of life of the branch by Remi Collet and Ondřej Surý, listed in
 
 | Branch | Version | Toolchain |
 |---|---|---|
-| 8.1 | **PHP 8.1.34 Patch Level 3** (`8.1.34-pl3`) | `vs16` (MSVC v142, Visual C++ 2019) |
-| 8.0 | **PHP 8.0.30 Patch Level 3** (`8.0.30-pl3`) | `vs16` (MSVC v142, Visual C++ 2019) |
-| 7.4 | **PHP 7.4.33 Patch Level 3** (`7.4.33-pl3`) | `vc15` (MSVC v141, Visual C++ 2017) |
-| 7.3 | **PHP 7.3.33 Patch Level 1** (`7.3.33-pl1`) | `vc15` (MSVC v141, Visual C++ 2017) |
-| 7.2 | **PHP 7.2.34 Patch Level 1** (`7.2.34-pl1`) | `vc15` (MSVC v141, Visual C++ 2017) |
+| 8.1 | **PHP 8.1.34 Patch Level 4** (`8.1.34-pl4`) | `vs16` (MSVC v142, Visual C++ 2019) |
+| 8.0 | **PHP 8.0.30 Patch Level 4** (`8.0.30-pl4`) | `vs16` (MSVC v142, Visual C++ 2019) |
+| 7.4 | **PHP 7.4.33 Patch Level 4** (`7.4.33-pl4`) | `vc15` (MSVC v141, Visual C++ 2017) |
+| 7.3 | **PHP 7.3.33 Patch Level 2** (`7.3.33-pl2`) | `vc15` (MSVC v141, Visual C++ 2017) |
+| 7.2 | **PHP 7.2.34 Patch Level 2** (`7.2.34-pl2`) | `vc15` (MSVC v141, Visual C++ 2017) |
 | 5.6 | **PHP 5.6.40 Patch Level 1** (`5.6.40-pl1`) | `VC11` (MSVC v110, Visual C++ 2012) |
 
 For 8.1, 8.0 and 7.4, patch level 1 carried only the fix for CVE-2026-109618 and
@@ -49,12 +49,14 @@ PHP 5.6 needs the
 
 ## Known issues
 
-- A `SoapClient` crashes ([php/php-src#25628](https://github.com/php/php-src/issues/25628))
-  when loading a WSDL that imports a schema with a DOCTYPE, such as the W3C XMLDSIG
-  schema. It comes from the GHSA-4646-p932-gw34 fix, in every current patch level as in
-  the official releases of 2026-11-19; php-src fixed it on 2026-11-30
-  ([php/php-src@7d0baa8](https://github.com/php/php-src/commit/7d0baa8ae035620eee1b1f6187b3668cbfa3ac62)),
-  and the next patch levels will include it once Remi Collet's branches have it.
+- A `SoapClient` of 5.6.40-pl1 crashes
+  ([php/php-src#25628](https://github.com/php/php-src/issues/25628)) when loading a WSDL
+  that imports a schema with a DOCTYPE, such as the W3C XMLDSIG schema. It comes from the
+  GHSA-4646-p932-gw34 fix, as in the official releases of 2026-11-19 and the previous
+  patch levels of the other branches; php-src fixed it on 2026-11-30
+  ([php/php-src@7d0baa8](https://github.com/php/php-src/commit/7d0baa8ae035620eee1b1f6187b3668cbfa3ac62)).
+  The fix is in 8.1.34-pl4, 8.0.30-pl4, 7.4.33-pl4, 7.3.33-pl2 and 7.2.34-pl2, and will be
+  in the next 5.6 patch level once Remi Collet's branch has it.
 
 ## How it is built
 
@@ -100,7 +102,7 @@ counterpart and result, and show what each reviewed commit changes.
 ## Verify
 
 ```
-php -v                                # PHP 8.1.34-pl3 ...
+php -v                                # PHP 8.1.34-pl4 ...
 php -i | findstr "Build Provider"     # Jamal TANTAOUI (unofficial EOL security build) ... (8.0+)
 ```
 
@@ -109,7 +111,7 @@ signed build provenance attestation, which ties it to the workflow run and the
 commit that built it:
 
 ```
-gh attestation verify php-8.1.34-pl3-nts-Win32-vs16-x64.zip --repo Jamalofski/php-eol-security
+gh attestation verify php-8.1.34-pl4-nts-Win32-vs16-x64.zip --repo Jamalofski/php-eol-security
 ```
 
 ## Upstream watch

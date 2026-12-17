@@ -2,11 +2,11 @@
   "8.1": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-8.1-security-backports",
-    "php_src_sha": "64a35bc319e15ab6a2670637bb125586d08537c1",
+    "php_src_sha": "5b619c2412b32895b7c96345181627235c63e5e5",
     "base_tag": "php-8.1.34",
     "base_commit": "51dc7cfb926ca4ea38f6574618ad0db9868c15c1",
     "base_version": "8.1.34",
-    "patch_level": 3,
+    "patch_level": 4,
     "compiler": "Visual C++ 2019",
     "build_provider": true,
     "extra_configure": [],
@@ -18,11 +18,11 @@
   "8.0": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-8.0-security-backports",
-    "php_src_sha": "7171342a9f14026653a34e1cf6029ca46217ee19",
+    "php_src_sha": "69b2bd4c6ce5f7844830919e32efc21a64e45a3f",
     "base_tag": "php-8.0.30",
     "base_commit": "8213daa932be1c2ae04726233e4e56e5df63980e",
     "base_version": "8.0.30",
-    "patch_level": 3,
+    "patch_level": 4,
     "compiler": "Visual C++ 2019",
     "build_provider": true,
     "extra_configure": [],
@@ -34,11 +34,11 @@
   "7.4": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-7.4-security-backports",
-    "php_src_sha": "34a45b97de556bf436ed41b9ae2e10004973b339",
+    "php_src_sha": "cdb9eda202b5acb44e811c13f10802b29395e3b1",
     "base_tag": "php-7.4.33",
     "base_commit": "dca8d5565b947270a29f232bc54efd9df3b92b94",
     "base_version": "7.4.33",
-    "patch_level": 3,
+    "patch_level": 4,
     "compiler": "Visual C++ 2017",
     "build_provider": false,
     "extra_configure": [
@@ -53,11 +53,11 @@
   "7.3": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-7.3-security-backports",
-    "php_src_sha": "399a749a5cb03610ddd1751150ac767b163e6368",
+    "php_src_sha": "a2c79254a56dbb3447114fa83557b077f6c0e895",
     "base_tag": "php-7.3.33",
     "base_commit": "c796a801599b13943c2413589e339c39d1d4bb47",
     "base_version": "7.3.33",
-    "patch_level": 1,
+    "patch_level": 2,
     "compiler": "Visual C++ 2017",
     "build_provider": false,
     "extra_configure": [
@@ -79,7 +79,7 @@
   "7.2": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-7.2-Security-backports",
-    "php_src_sha": "e845325cd92cae71a81cfa950fa7a5e3ad96c8aa",
+    "php_src_sha": "021fb3df83648c6fbc80625acd7f5d0ca7578907",
     "base_tag": "php-7.2.34",
     "base_commit": "662083fc4f3a570f5b9180e80c2ddec86a8fded8",
     "base_exceptions": [
@@ -88,7 +88,7 @@
       "main/php_version.h"
     ],
     "base_version": "7.2.34",
-    "patch_level": 1,
+    "patch_level": 2,
     "compiler": "Visual C++ 2017",
     "build_provider": false,
     "extra_configure": [

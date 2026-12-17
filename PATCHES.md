@@ -21,6 +21,39 @@ same file).
 Base: [php-8.1.34](https://github.com/php/php-src/releases/tag/php-8.1.34) (2025-12-18), last official 8.1 release.
 The patch level 2 base, [51dc7cf](https://github.com/remicollet/php-src-security/commit/51dc7cfb926ca4ea38f6574618ad0db9868c15c1), has the tree of the tag apart from `README.md`; the patch level 1 fix sits on the `PHP-8.1` branch, whose sources are identical to the tag apart from CI files under `.github/`.
 
+### PHP 8.1.34 Patch Level 4 (8.1.34-pl4)
+
+Source: [remicollet/php-src-security@5b619c2](https://github.com/remicollet/php-src-security/commit/5b619c2412b32895b7c96345181627235c63e5e5)
+(branch `PHP-8.1-security-backports`): 52 security fixes: the 37 of patch level 3 and the 15 of the php-src release of 2026-12-17 (8.2.37).
+Verification: [verification/8.1.md](verification/8.1.md), 83 commits: 11 adapted, 49 identical, 6 identical code, NEWS/tests differ, 3 no official commit, 12 no official commit, NEWS/tests only, 2 same changes, context differs.
+
+Remarks from the review:
+
+- GHSA-rwp7-7vc6-8477, which does not affect 8.1 (see patch level 3): its backport is no longer in the binaries ([751efb5](https://github.com/remicollet/php-src-security/commit/751efb55fb8065634ce24f203264069851028e6d), reviewed).
+- `php.ini-development` and `php.ini-production` now give Off as the default of `session.upload_progress.enabled`. Their new note that session settings cannot be changed at runtime while it is on comes from the supported branches and does not hold here: that ban was left out of the GHSA-658j-r8rw-q6mx backport (see patch level 3).
+
+| Advisory | Severity | Summary | From | Commit, verification |
+|---|---|---|---|---|
+| [GHSA-6mvj-rw88-vq2q](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q)<br>CVE-2026-151113 | critical | Apache: PHP Apache module use-after-free during internal redirects | 8.2.37 | [b25d319](https://github.com/remicollet/php-src-security/commit/b25d3194c1649f93ed5bb852b86dd9783e4b59f9)<br>identical |
+| [GHSA-q3c8-9r63-7m6r](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)<br>CVE-2026-150630 | critical | Apache: PHP Apache module memory corruption after an included script is aborted | 8.2.37 | [dc480b4](https://github.com/remicollet/php-src-security/commit/dc480b452f03faa309226ac1a9b9148a1eec3e57)<br>identical |
+| [GHSA-626f-5vcj-8h2p](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p)<br>CVE-2024-8928 | high | Core: Temporary files left behind by aborted requests can fill the disk | 8.2.37 | [e523636](https://github.com/remicollet/php-src-security/commit/e52363658d68b665f3d07795e2d4867682af1c50), [5b619c2](https://github.com/remicollet/php-src-security/commit/5b619c2412b32895b7c96345181627235c63e5e5)<br>adapted |
+| [GHSA-2cjx-4p9f-p5vq](https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq)<br>CVE-2026-150739 | high | Date: Unbounded loop in DateTimeZone::getTransitions() can lead to denial of service | 8.2.37 | [45b409b](https://github.com/remicollet/php-src-security/commit/45b409b1a2394beeba2b36c36076c32e06f4f764)<br>adapted |
+| [GHSA-q8fm-p8fx-h6r6](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6)<br>CVE-2026-150387 | medium | FPM: PHP-FPM sample status page XSS via status values inserted as HTML | 8.2.37 | [eb3c833](https://github.com/remicollet/php-src-security/commit/eb3c8332657a3fd6bb8865832c2307f33070a528)<br>identical |
+| [GHSA-2pc2-jj6q-5rph](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph)<br>CVE-2026-151070 | critical | MySQLnd: MySQL string escaping bypass with the gb18030 charset can lead to SQL injection | 8.2.37 | [3caa414](https://github.com/remicollet/php-src-security/commit/3caa41457c101adc13ebd3178e91ce4efeabc634)<br>identical |
+| [GHSA-588p-2r25-9crr](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr)<br>CVE-2026-151083 | medium | MySQLnd: Mysqlnd over-reads in greeting and column definition packets | 8.2.37 | [5f6f785](https://github.com/remicollet/php-src-security/commit/5f6f785345a8e4ae343a5c37316208ce77779afc)<br>identical |
+| [GHSA-72xx-jh52-448m](https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m)<br>CVE-2026-150691 | critical | Opcache: JIT memory corruption after a process is terminated during a compilation | 8.2.37 | [28e3251](https://github.com/remicollet/php-src-security/commit/28e32511f43d8c74f4d56e244d1f20e9267ce3d7), [f174e66](https://github.com/remicollet/php-src-security/commit/f174e66e9f74c2d848bb5f6e3cb873d3f635dc8b)<br>identical, adapted |
+| [GHSA-846w-7xwm-8x7c](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c)<br>CVE-2026-150690 | medium | Opcache: OPcache shared cache type confusion can crash PHP workers | 8.2.37 | [9fe7055](https://github.com/remicollet/php-src-security/commit/9fe7055b7b9077ff9703bd47a7d2b2a19e55e38a)<br>adapted |
+| [GHSA-jh9v-8282-q3w8](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8)<br>CVE-2026-151112 | medium | PDO_Firebird: PDO Firebird BLOB fetch can return uninitialized memory | 8.2.37 | [87ffa2f](https://github.com/remicollet/php-src-security/commit/87ffa2f0fc47b4001a6ee579fa82032ea1cd9328)<br>identical |
+| [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68)<br>CVE-2026-150728 | medium | Session: Session files handler leaks path existence in strict mode | 8.2.37 | [83031fe](https://github.com/remicollet/php-src-security/commit/83031fe133386b3329610090d96611a70836f2a3)<br>adapted |
+| [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9)<br>CVE-2026-151055 | medium | SOAP: SOAP WSDL schema attribute that refers to itself can crash PHP | 8.2.37 | [d135987](https://github.com/remicollet/php-src-security/commit/d13598714cc1cdb7d87cee00e0d02c54803b0066)<br>identical |
+| [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf)<br>CVE-2026-151056 | medium | SOAP: SOAP WSDL schema group references resolved without a depth limit can crash PHP | 8.2.37 | [629b190](https://github.com/remicollet/php-src-security/commit/629b190e172495759170dee3cf67bc17ed91a181), [253b7ff](https://github.com/remicollet/php-src-security/commit/253b7ffadf138d3afcf546ef4004b3dcef6ed569)<br>identical |
+| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [60396c6](https://github.com/remicollet/php-src-security/commit/60396c6fe84d1fba536e8948a1fedad7f190c228)<br>identical |
+| [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)<br>CVE-2026-150185 | high | Standard: Stale multibyte state in shell escaping can hang requests on ZTS builds | 8.2.37 | [60396c6](https://github.com/remicollet/php-src-security/commit/60396c6fe84d1fba536e8948a1fedad7f190c228)<br>identical |
+
+Other fixes listed in the NEWS of the branch:
+
+- SOAP: Fixed bug GH-25628 (SOAP crashes when importing the XMLDSIG schema) (8.2.37; [8acdc6c](https://github.com/remicollet/php-src-security/commit/8acdc6cbe21d989693173fd31f214a46e8d053c5), identical code).
+
 ### PHP 8.1.34 Patch Level 3 (8.1.34-pl3)
 
 Source: [remicollet/php-src-security@64a35bc](https://github.com/remicollet/php-src-security/commit/64a35bc319e15ab6a2670637bb125586d08537c1)
@@ -108,6 +141,39 @@ Source: [php/php-src@1d7dec1](https://github.com/php/php-src/commit/1d7dec178a09
 
 Base: [php-8.0.30](https://github.com/php/php-src/releases/tag/php-8.0.30) (2023-08-03), last official 8.0 release.
 The patch level 2 base is the tag itself; the patch level 1 fix sits on the `PHP-8.0` branch, whose sources are identical to the tag apart from `NEWS`.
+
+### PHP 8.0.30 Patch Level 4 (8.0.30-pl4)
+
+Source: [remicollet/php-src-security@69b2bd4](https://github.com/remicollet/php-src-security/commit/69b2bd4c6ce5f7844830919e32efc21a64e45a3f)
+(branch `PHP-8.0-security-backports`): 80 security fixes: the 66 of patch level 3 and 14 of the php-src release of 2026-12-17 (8.2.37).
+Verification: [verification/8.0.md](verification/8.0.md), 145 commits: 38 adapted, 48 identical, 21 identical code, NEWS/tests differ, 6 no official commit, 26 no official commit, NEWS/tests only, 6 same changes, context differs.
+
+Remarks from the review:
+
+- GHSA-rwp7-7vc6-8477, which does not affect 8.0 (see patch level 3): its backport is no longer in the binaries ([77bb3e8](https://github.com/remicollet/php-src-security/commit/77bb3e823f45fad2fa523aa5d74f856c2437ccc0), reviewed).
+- `php.ini-development` and `php.ini-production` now give Off as the default of `session.upload_progress.enabled`. Their new note that session settings cannot be changed at runtime while it is on comes from the supported branches and does not hold here: that ban was left out of the GHSA-658j-r8rw-q6mx backport (see patch level 3).
+- Not applicable, the code it fixes is not in 8.0: GHSA-2cjx-4p9f-p5vq (transitions computed from the POSIX string of a time zone, 8.1).
+
+| Advisory | Severity | Summary | From | Commit, verification |
+|---|---|---|---|---|
+| [GHSA-6mvj-rw88-vq2q](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q)<br>CVE-2026-151113 | critical | Apache: PHP Apache module use-after-free during internal redirects | 8.2.37 | [526178f](https://github.com/remicollet/php-src-security/commit/526178f75e5c6749465c4f529f524176a466f411)<br>adapted |
+| [GHSA-q3c8-9r63-7m6r](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)<br>CVE-2026-150630 | critical | Apache: PHP Apache module memory corruption after an included script is aborted | 8.2.37 | [8f28b4d](https://github.com/remicollet/php-src-security/commit/8f28b4d511df35b8806bc434fee75fe4a6777ceb)<br>same changes, context differs |
+| [GHSA-626f-5vcj-8h2p](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p)<br>CVE-2024-8928 | high | Core: Temporary files left behind by aborted requests can fill the disk | 8.2.37 | [524dcf9](https://github.com/remicollet/php-src-security/commit/524dcf9a4830bf566770fc87a6afa2ca213a9b59), [7e065f1](https://github.com/remicollet/php-src-security/commit/7e065f106fb6e950e8bd89a5bb9b5cbd69c68796)<br>adapted |
+| [GHSA-q8fm-p8fx-h6r6](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6)<br>CVE-2026-150387 | medium | FPM: PHP-FPM sample status page XSS via status values inserted as HTML | 8.2.37 | [b39a5c3](https://github.com/remicollet/php-src-security/commit/b39a5c310d32c0bc0f9ce22740e1b421c25c1b82)<br>identical |
+| [GHSA-2pc2-jj6q-5rph](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph)<br>CVE-2026-151070 | critical | MySQLnd: MySQL string escaping bypass with the gb18030 charset can lead to SQL injection | 8.2.37 | [eff778e](https://github.com/remicollet/php-src-security/commit/eff778edb70e02e5781a085d177ebebda14aec3e)<br>identical |
+| [GHSA-588p-2r25-9crr](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr)<br>CVE-2026-151083 | medium | MySQLnd: Mysqlnd over-reads in greeting and column definition packets | 8.2.37 | [0abe506](https://github.com/remicollet/php-src-security/commit/0abe506e120db6586a6712f214d4559bd5a7384b)<br>adapted |
+| [GHSA-72xx-jh52-448m](https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m)<br>CVE-2026-150691 | critical | Opcache: JIT memory corruption after a process is terminated during a compilation | 8.2.37 | [08a94e8](https://github.com/remicollet/php-src-security/commit/08a94e81ade12a50128134f1f616a326249089ed), [d783a93](https://github.com/remicollet/php-src-security/commit/d783a93bb6a49e0a45099e3f089234cf0314e634)<br>adapted |
+| [GHSA-846w-7xwm-8x7c](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c)<br>CVE-2026-150690 | medium | Opcache: OPcache shared cache type confusion can crash PHP workers | 8.2.37 | [d66460e](https://github.com/remicollet/php-src-security/commit/d66460e5725285803aa9a0e675dd85701f2851c5)<br>adapted |
+| [GHSA-jh9v-8282-q3w8](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8)<br>CVE-2026-151112 | medium | PDO_Firebird: PDO Firebird BLOB fetch can return uninitialized memory | 8.2.37 | [a974b97](https://github.com/remicollet/php-src-security/commit/a974b9793446be03d37749de1220b30225b9abf0), [69b2bd4](https://github.com/remicollet/php-src-security/commit/69b2bd4c6ce5f7844830919e32efc21a64e45a3f)<br>adapted, reviewed |
+| [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68)<br>CVE-2026-150728 | medium | Session: Session files handler leaks path existence in strict mode | 8.2.37 | [2ef7213](https://github.com/remicollet/php-src-security/commit/2ef72131e462526df55313b4a9b35669cc2f6ea3)<br>adapted |
+| [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9)<br>CVE-2026-151055 | medium | SOAP: SOAP WSDL schema attribute that refers to itself can crash PHP | 8.2.37 | [f2994f3](https://github.com/remicollet/php-src-security/commit/f2994f3322171d863d87f8f88455f685de795eaa)<br>identical |
+| [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf)<br>CVE-2026-151056 | medium | SOAP: SOAP WSDL schema group references resolved without a depth limit can crash PHP | 8.2.37 | [15e1253](https://github.com/remicollet/php-src-security/commit/15e1253294e68741b2bcac8922b6df8e3cd2ad7c), [b7ef00a](https://github.com/remicollet/php-src-security/commit/b7ef00a9ecdae280be84b6a5bcd97d00aaa908fe)<br>same changes, context differs, adapted |
+| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [6f3b360](https://github.com/remicollet/php-src-security/commit/6f3b36023d3836e7a655edd98c207caf0b34333d)<br>adapted |
+| [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)<br>CVE-2026-150185 | high | Standard: Stale multibyte state in shell escaping can hang requests on ZTS builds | 8.2.37 | [6f3b360](https://github.com/remicollet/php-src-security/commit/6f3b36023d3836e7a655edd98c207caf0b34333d)<br>adapted |
+
+Other fixes listed in the NEWS of the branch:
+
+- SOAP: Fixed bug GH-25628 (SOAP crashes when importing the XMLDSIG schema) (8.2.37; [c74a2c7](https://github.com/remicollet/php-src-security/commit/c74a2c767e8ba60c18822caece51810a111fa0ee), identical code).
 
 ### PHP 8.0.30 Patch Level 3 (8.0.30-pl3)
 
@@ -232,6 +298,38 @@ Source: [php/php-src@82f8f31](https://github.com/php/php-src/commit/82f8f31b16a0
 
 Base: [php-7.4.33](https://github.com/php/php-src/releases/tag/php-7.4.33) (2022-11-03), last official 7.4 release.
 The patch level 2 base is the tag itself; the patch level 1 fix sits on the `PHP-7.4` branch, whose sources are identical to the tag apart from `NEWS` and a `-dev` version bump, which the build replaces.
+
+### PHP 7.4.33 Patch Level 4 (7.4.33-pl4)
+
+Source: [remicollet/php-src-security@cdb9eda](https://github.com/remicollet/php-src-security/commit/cdb9eda202b5acb44e811c13f10802b29395e3b1)
+(branch `PHP-7.4-security-backports`): 84 security fixes: the 71 of patch level 3 and 13 of the php-src release of 2026-12-17 (8.2.37).
+Verification: [verification/7.4.md](verification/7.4.md), 171 commits: 55 adapted, 1 clean merge, 37 identical, 18 identical code, NEWS/tests differ, 8 no official commit, 45 no official commit, NEWS/tests only, 7 same changes, context differs.
+
+Remarks from the review:
+
+- GHSA-rwp7-7vc6-8477, which does not affect 7.4 (see patch level 3): its backport is no longer in the binaries ([9a0a020](https://github.com/remicollet/php-src-security/commit/9a0a020ff74083b9d30666c041b515f0ff8f4d3c), reviewed).
+- `php.ini-development` and `php.ini-production` now give Off as the default of `session.upload_progress.enabled`. Their new note that session settings cannot be changed at runtime while it is on comes from the supported branches and does not hold here: that ban was left out of the GHSA-658j-r8rw-q6mx backport (see patch level 3).
+- Not applicable, the code they fix is not in 7.4: GHSA-2cjx-4p9f-p5vq (transitions computed from the POSIX string of a time zone, 8.1) and GHSA-72xx-jh52-448m (JIT, 8.0).
+
+| Advisory | Severity | Summary | From | Commit, verification |
+|---|---|---|---|---|
+| [GHSA-6mvj-rw88-vq2q](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q)<br>CVE-2026-151113 | critical | Apache: PHP Apache module use-after-free during internal redirects | 8.2.37 | [50a0592](https://github.com/remicollet/php-src-security/commit/50a0592d9f022c0bc0e8202182dc2e4b954c5428)<br>adapted |
+| [GHSA-q3c8-9r63-7m6r](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)<br>CVE-2026-150630 | critical | Apache: PHP Apache module memory corruption after an included script is aborted | 8.2.37 | [fceb60c](https://github.com/remicollet/php-src-security/commit/fceb60cf4598f6df7e51b5143ef2067dabd7187c)<br>adapted |
+| [GHSA-626f-5vcj-8h2p](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p)<br>CVE-2024-8928 | high | Core: Temporary files left behind by aborted requests can fill the disk | 8.2.37 | [aae977e](https://github.com/remicollet/php-src-security/commit/aae977ed00ede97edaac12eaa47a3032fb756687), [fdd93f2](https://github.com/remicollet/php-src-security/commit/fdd93f2a1e1811c574914cb8d1f29572d0e0a904)<br>adapted |
+| [GHSA-q8fm-p8fx-h6r6](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6)<br>CVE-2026-150387 | medium | FPM: PHP-FPM sample status page XSS via status values inserted as HTML | 8.2.37 | [ce3b370](https://github.com/remicollet/php-src-security/commit/ce3b370758ffe01cf6ff264680f8412e5b2067e7)<br>identical |
+| [GHSA-2pc2-jj6q-5rph](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph)<br>CVE-2026-151070 | critical | MySQLnd: MySQL string escaping bypass with the gb18030 charset can lead to SQL injection | 8.2.37 | [52e7908](https://github.com/remicollet/php-src-security/commit/52e790819fc67cd8dbfc8876a157aa5377b88eb8)<br>identical |
+| [GHSA-588p-2r25-9crr](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr)<br>CVE-2026-151083 | medium | MySQLnd: Mysqlnd over-reads in greeting and column definition packets | 8.2.37 | [3162a16](https://github.com/remicollet/php-src-security/commit/3162a166d647bd08596bacb03ae075785a3f77fe)<br>adapted |
+| [GHSA-846w-7xwm-8x7c](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c)<br>CVE-2026-150690 | medium | Opcache: OPcache shared cache type confusion can crash PHP workers | 8.2.37 | [d1993a1](https://github.com/remicollet/php-src-security/commit/d1993a1ccc0986c30066e1cfd4ec892d778f54fb)<br>adapted |
+| [GHSA-jh9v-8282-q3w8](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8)<br>CVE-2026-151112 | medium | PDO_Firebird: PDO Firebird BLOB fetch can return uninitialized memory | 8.2.37 | [b5e0f0e](https://github.com/remicollet/php-src-security/commit/b5e0f0ef82b9c12f74928d290a34815870af429f), [d9c4d37](https://github.com/remicollet/php-src-security/commit/d9c4d374ac4e0a8eeaf2ff8f84aac8c243d58939)<br>adapted, reviewed |
+| [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68)<br>CVE-2026-150728 | medium | Session: Session files handler leaks path existence in strict mode | 8.2.37 | [baea8de](https://github.com/remicollet/php-src-security/commit/baea8de7500de4618f5e021b0ba509c1db101485)<br>adapted |
+| [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9)<br>CVE-2026-151055 | medium | SOAP: SOAP WSDL schema attribute that refers to itself can crash PHP | 8.2.37 | [69d5bc4](https://github.com/remicollet/php-src-security/commit/69d5bc4e0cca8679bde3e91f5a78477118254f42)<br>identical |
+| [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf)<br>CVE-2026-151056 | medium | SOAP: SOAP WSDL schema group references resolved without a depth limit can crash PHP | 8.2.37 | [a0f26d7](https://github.com/remicollet/php-src-security/commit/a0f26d72e9597d3299aa51ad9664a08dbb42e197), [43bf6bd](https://github.com/remicollet/php-src-security/commit/43bf6bdf84ac15522604cad22c543f4dc398cf6b)<br>same changes, context differs, adapted |
+| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [7792f46](https://github.com/remicollet/php-src-security/commit/7792f46bc74d5d4f01093041cc0dfc3cfc3168b9)<br>adapted |
+| [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)<br>CVE-2026-150185 | high | Standard: Stale multibyte state in shell escaping can hang requests on ZTS builds | 8.2.37 | [7792f46](https://github.com/remicollet/php-src-security/commit/7792f46bc74d5d4f01093041cc0dfc3cfc3168b9)<br>adapted |
+
+Other fixes listed in the NEWS of the branch:
+
+- SOAP: Fixed bug GH-25628 (SOAP crashes when importing the XMLDSIG schema) (8.2.37; [98b160a](https://github.com/remicollet/php-src-security/commit/98b160acdfe4416dd183f0b4d41a5e1a50692129), identical code).
 
 ### PHP 7.4.33 Patch Level 3 (7.4.33-pl3)
 
@@ -366,6 +464,39 @@ Source: [php/php-src@712e60f](https://github.com/php/php-src/commit/712e60f9edfd
 Base: [php-7.3.33](https://github.com/php/php-src/releases/tag/php-7.3.33) (2021-11-18), last official 7.3 release.
 The patch level 1 base, [c796a80](https://github.com/remicollet/php-src-security/commit/c796a801599b13943c2413589e339c39d1d4bb47), has the tree of the tag.
 
+### PHP 7.3.33 Patch Level 2 (7.3.33-pl2)
+
+Source: [remicollet/php-src-security@a2c7925](https://github.com/remicollet/php-src-security/commit/a2c79254a56dbb3447114fa83557b077f6c0e895)
+(branch `PHP-7.3-security-backports`): 84 security fixes: the 71 of patch level 1 and 13 of the php-src release of 2026-12-17 (8.2.37); plus the corrections of the backports that the review of patch level 1 flagged.
+Verification: [verification/7.3.md](verification/7.3.md), 175 commits: 50 adapted, 34 identical, 16 identical code, NEWS/tests differ, 7 no official commit, 62 no official commit, NEWS/tests only, 6 same changes, context differs.
+
+Remarks from the review:
+
+- `php.ini-development` and `php.ini-production` now give Off as the default of `session.upload_progress.enabled`. Their new note that session settings cannot be changed at runtime while it is on comes from the supported branches and does not hold here: that ban was left out of the GHSA-658j-r8rw-q6mx backport (see patch level 1).
+- Not applicable, the code they fix is not in 7.3: GHSA-2cjx-4p9f-p5vq (transitions computed from the POSIX string of a time zone, 8.1) and GHSA-72xx-jh52-448m (JIT, 8.0).
+
+| Advisory | Severity | Summary | From | Commit, verification |
+|---|---|---|---|---|
+| [GHSA-6mvj-rw88-vq2q](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q)<br>CVE-2026-151113 | critical | Apache: PHP Apache module use-after-free during internal redirects | 8.2.37 | [4831f8a](https://github.com/remicollet/php-src-security/commit/4831f8a6fdfe4157932ce9ceb23b34c8978ffeb5)<br>adapted |
+| [GHSA-q3c8-9r63-7m6r](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)<br>CVE-2026-150630 | critical | Apache: PHP Apache module memory corruption after an included script is aborted | 8.2.37 | [db0e0e1](https://github.com/remicollet/php-src-security/commit/db0e0e10f63e41f3c80239e50d6feab3396d57a1)<br>adapted |
+| [GHSA-626f-5vcj-8h2p](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p)<br>CVE-2024-8928 | high | Core: Temporary files left behind by aborted requests can fill the disk | 8.2.37 | [8a559f8](https://github.com/remicollet/php-src-security/commit/8a559f8aa80b233ca3ca564bea28faeaa3667f15), [aaf1d1f](https://github.com/remicollet/php-src-security/commit/aaf1d1f5c0eef25c7bda550af136b210456de204)<br>adapted |
+| [GHSA-q8fm-p8fx-h6r6](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6)<br>CVE-2026-150387 | medium | FPM: PHP-FPM sample status page XSS via status values inserted as HTML | 8.2.37 | [711af72](https://github.com/remicollet/php-src-security/commit/711af72c4783881829fb28db75ca937680d4880b)<br>identical |
+| [GHSA-2pc2-jj6q-5rph](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph)<br>CVE-2026-151070 | critical | MySQLnd: MySQL string escaping bypass with the gb18030 charset can lead to SQL injection | 8.2.37 | [72a6e80](https://github.com/remicollet/php-src-security/commit/72a6e8094ca84892ce9b212ebc3f8bba2ab10cca)<br>adapted |
+| [GHSA-588p-2r25-9crr](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr)<br>CVE-2026-151083 | medium | MySQLnd: Mysqlnd over-reads in greeting and column definition packets | 8.2.37 | [799681f](https://github.com/remicollet/php-src-security/commit/799681fbf679438d8df8d5c39393966c86231018)<br>adapted |
+| [GHSA-846w-7xwm-8x7c](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c)<br>CVE-2026-150690 | medium | Opcache: OPcache shared cache type confusion can crash PHP workers | 8.2.37 | [cd3c691](https://github.com/remicollet/php-src-security/commit/cd3c691a493cdea26a98cd668ab7a6c366d9a23f)<br>adapted |
+| [GHSA-jh9v-8282-q3w8](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8)<br>CVE-2026-151112 | medium | PDO_Firebird: PDO Firebird BLOB fetch can return uninitialized memory | 8.2.37 | [d828019](https://github.com/remicollet/php-src-security/commit/d828019645bd2e77c4ab8227dd6cc19a2a4d5d40)<br>adapted |
+| [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68)<br>CVE-2026-150728 | medium | Session: Session files handler leaks path existence in strict mode | 8.2.37 | [9d240f1](https://github.com/remicollet/php-src-security/commit/9d240f128c3d674e9157fdcedda2efb77c821cc8)<br>adapted |
+| [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9)<br>CVE-2026-151055 | medium | SOAP: SOAP WSDL schema attribute that refers to itself can crash PHP | 8.2.37 | [00ce0fc](https://github.com/remicollet/php-src-security/commit/00ce0fc84c00a894f96a9232f96f1e025ddb6d07)<br>identical |
+| [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf)<br>CVE-2026-151056 | medium | SOAP: SOAP WSDL schema group references resolved without a depth limit can crash PHP | 8.2.37 | [6976b19](https://github.com/remicollet/php-src-security/commit/6976b1929eaf70fd5def52e386db95084d200677), [4930d40](https://github.com/remicollet/php-src-security/commit/4930d40d3b48128c164ec40054cb2f161b234a89)<br>same changes, context differs, adapted |
+| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [2e2d737](https://github.com/remicollet/php-src-security/commit/2e2d737acca21eeb92909ca42beb4d5ce6cb4d2e)<br>adapted |
+| [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)<br>CVE-2026-150185 | high | Standard: Stale multibyte state in shell escaping can hang requests on ZTS builds | 8.2.37 | [2e2d737](https://github.com/remicollet/php-src-security/commit/2e2d737acca21eeb92909ca42beb4d5ce6cb4d2e)<br>adapted |
+| [GHSA-m8rr-4c36-8gq4](https://github.com/php/php-src/security/advisories/GHSA-m8rr-4c36-8gq4)<br>CVE-2026-7258 | - | Standard: completes the backport; the `-d` value check of the CLI, CGI, FPM and phpdbg SAPIs now passes an unsigned char to `isalnum()`, as the official fix does in 8.2 | 8.2.31 | [c47da60](https://github.com/remicollet/php-src-security/commit/c47da60808427480d40a35950ee891ef57f70079)<br>reviewed |
+| [GHSA-hrwm-9436-5mv3](https://github.com/php/php-src/security/advisories/GHSA-hrwm-9436-5mv3)<br>CVE-2025-1735 | - | PGSQL: completes the backport; `php_pgsql_convert()` releases the escaped string when escaping fails | 8.1.33 | [d0dfe69](https://github.com/remicollet/php-src-security/commit/d0dfe695d62092b0a22a21072bd716832aeeecf2)<br>reviewed |
+
+Other fixes listed in the NEWS of the branch:
+
+- SOAP: Fixed bug GH-25628 (SOAP crashes when importing the XMLDSIG schema) (8.2.37; [174dda1](https://github.com/remicollet/php-src-security/commit/174dda1c257fd4baa7c9059225a018ee2834096b), identical code).
+
 ### PHP 7.3.33 Patch Level 1 (7.3.33-pl1)
 
 Source: [remicollet/php-src-security@399a749](https://github.com/remicollet/php-src-security/commit/399a749a5cb03610ddd1751150ac767b163e6368)
@@ -374,8 +505,8 @@ Verification: [verification/7.3.md](verification/7.3.md), 141 commits: 38 adapte
 
 Remarks from the review:
 
-- GHSA-m8rr-4c36-8gq4: the `-d` value check of the CLI, CGI, FPM and phpdbg SAPIs keeps an uncast `isalnum()` (command-line input only), as in 7.4 before its patch level 3.
-- GHSA-hrwm-9436-5mv3: when escaping fails, `php_pgsql_convert()` does not release the escaped string (a small request-scoped leak), as in 7.4 before its patch level 3.
+- GHSA-m8rr-4c36-8gq4: the `-d` value check of the CLI, CGI, FPM and phpdbg SAPIs keeps an uncast `isalnum()` (command-line input only), as in 7.4 before its patch level 3. Fixed on the branch since this patch level by [c47da60](https://github.com/remicollet/php-src-security/commit/c47da60808427480d40a35950ee891ef57f70079) ([remicollet/php-src-security#43](https://github.com/remicollet/php-src-security/pull/43)); it comes with patch level 2.
+- GHSA-hrwm-9436-5mv3: when escaping fails, `php_pgsql_convert()` does not release the escaped string (a small request-scoped leak), as in 7.4 before its patch level 3. Fixed on the branch since this patch level by [d0dfe69](https://github.com/remicollet/php-src-security/commit/d0dfe695d62092b0a22a21072bd716832aeeecf2) ([remicollet/php-src-security#43](https://github.com/remicollet/php-src-security/pull/43)); it comes with patch level 2.
 - GHSA-658j-r8rw-q6mx: as on the supported branches, `session.upload_progress.enabled` is now off by default. The ban on changing session settings at runtime while it is on is left out: session upload progress writes no session data in this branch, as the CVE-2026-109618/109619 mitigation turned it off.
 - GHSA-3mg3-cr28-46gc: the user and script fields are escaped in the HTML and XML status pages; the JSON status page escapes none of its strings, as before.
 - GHSA-fpwc-w8rq-cr92 comes without the GH-11274 change of 7.4: 307 and 308 redirects are still followed with GET.
@@ -465,6 +596,41 @@ Other fixes listed in the NEWS of the branch:
 Base: [php-7.2.34](https://github.com/php/php-src/releases/tag/php-7.2.34) (2020-10-01), last official 7.2 release.
 The patch level 1 base, [662083f](https://github.com/remicollet/php-src-security/commit/662083fc4f3a570f5b9180e80c2ddec86a8fded8), is the "-dev" version bump of `PHP-7.2` after the tag: it differs from the tag in `NEWS`, `configure.ac` and `main/php_version.h` only, and the build sets the version.
 
+### PHP 7.2.34 Patch Level 2 (7.2.34-pl2)
+
+Source: [remicollet/php-src-security@021fb3d](https://github.com/remicollet/php-src-security/commit/021fb3df83648c6fbc80625acd7f5d0ca7578907)
+(branch `PHP-7.2-Security-backports`): 94 security fixes: the 81 of patch level 1 and 13 of the php-src release of 2026-12-17 (8.2.37); plus the corrections of the backports that the review of patch level 1 flagged.
+Verification: [verification/7.2.md](verification/7.2.md), 214 commits: 53 adapted, 48 identical, 19 identical code, NEWS/tests differ, 12 no official commit, 71 no official commit, NEWS/tests only, 11 same changes, context differs.
+
+Remarks from the review:
+
+- GHSA-588p-2r25-9crr: 7.2 needs only the greeting and OK packet message parts of the fix; the column definition packet already gets the check of its 13 fixed bytes from the 7.2 port of GHSA-r6x9-5r99-36j7.
+- `php.ini-development` and `php.ini-production` now give Off as the default of `session.upload_progress.enabled`. Their new note that session settings cannot be changed at runtime while it is on comes from the supported branches and does not hold here: that ban was left out of the GHSA-658j-r8rw-q6mx backport (see patch level 1).
+- Not applicable, the code they fix is not in 7.2: GHSA-2cjx-4p9f-p5vq (transitions computed from the POSIX string of a time zone, 8.1) and GHSA-72xx-jh52-448m (JIT, 8.0).
+
+| Advisory | Severity | Summary | From | Commit, verification |
+|---|---|---|---|---|
+| [GHSA-6mvj-rw88-vq2q](https://github.com/php/php-src/security/advisories/GHSA-6mvj-rw88-vq2q)<br>CVE-2026-151113 | critical | Apache: PHP Apache module use-after-free during internal redirects | 8.2.37 | [b122c89](https://github.com/remicollet/php-src-security/commit/b122c89de9a243e4fd8b4b353a08d1120f0784f8)<br>adapted |
+| [GHSA-q3c8-9r63-7m6r](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)<br>CVE-2026-150630 | critical | Apache: PHP Apache module memory corruption after an included script is aborted | 8.2.37 | [fca47e5](https://github.com/remicollet/php-src-security/commit/fca47e53bbaefd723a5a8b03374a83fce03d7f5c)<br>adapted |
+| [GHSA-626f-5vcj-8h2p](https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p)<br>CVE-2024-8928 | high | Core: Temporary files left behind by aborted requests can fill the disk | 8.2.37 | [9f8e885](https://github.com/remicollet/php-src-security/commit/9f8e88516c6868453da2c1ad6cdb05049fc4029b), [d2273fe](https://github.com/remicollet/php-src-security/commit/d2273fe6a8e0a839dc3e24a1f7bb218e0ea49d01)<br>adapted |
+| [GHSA-q8fm-p8fx-h6r6](https://github.com/php/php-src/security/advisories/GHSA-q8fm-p8fx-h6r6)<br>CVE-2026-150387 | medium | FPM: PHP-FPM sample status page XSS via status values inserted as HTML | 8.2.37 | [9e99547](https://github.com/remicollet/php-src-security/commit/9e99547217e9bb78552f9621e5d7f722f4afa2bf)<br>identical |
+| [GHSA-2pc2-jj6q-5rph](https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph)<br>CVE-2026-151070 | critical | MySQLnd: MySQL string escaping bypass with the gb18030 charset can lead to SQL injection | 8.2.37 | [d773288](https://github.com/remicollet/php-src-security/commit/d773288538614826c7ff1c00399536bb9febd7b1)<br>adapted |
+| [GHSA-588p-2r25-9crr](https://github.com/php/php-src/security/advisories/GHSA-588p-2r25-9crr)<br>CVE-2026-151083 | medium | MySQLnd: Mysqlnd over-reads in greeting and column definition packets | 8.2.37 | [f6a3a46](https://github.com/remicollet/php-src-security/commit/f6a3a467e2201fbaa745a3a2eff76dbb1713e131)<br>adapted |
+| [GHSA-846w-7xwm-8x7c](https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c)<br>CVE-2026-150690 | medium | Opcache: OPcache shared cache type confusion can crash PHP workers | 8.2.37 | [cc72114](https://github.com/remicollet/php-src-security/commit/cc72114160d4b194072920622090bd12a0050dcb)<br>adapted |
+| [GHSA-jh9v-8282-q3w8](https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8)<br>CVE-2026-151112 | medium | PDO_Firebird: PDO Firebird BLOB fetch can return uninitialized memory | 8.2.37 | [c192f6a](https://github.com/remicollet/php-src-security/commit/c192f6af40413e340bd18d9f2dfbe03902d704e5)<br>adapted |
+| [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68)<br>CVE-2026-150728 | medium | Session: Session files handler leaks path existence in strict mode | 8.2.37 | [9822009](https://github.com/remicollet/php-src-security/commit/982200998d549cc9c111cc4b8cdcc7330eb645eb)<br>adapted |
+| [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9)<br>CVE-2026-151055 | medium | SOAP: SOAP WSDL schema attribute that refers to itself can crash PHP | 8.2.37 | [733a529](https://github.com/remicollet/php-src-security/commit/733a529c9aeea7aa7732268d4bbbc20d24449ddb)<br>identical |
+| [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf)<br>CVE-2026-151056 | medium | SOAP: SOAP WSDL schema group references resolved without a depth limit can crash PHP | 8.2.37 | [60995c5](https://github.com/remicollet/php-src-security/commit/60995c540ffee09e45fb60608b2b805a7d7a2285), [e6ac8b3](https://github.com/remicollet/php-src-security/commit/e6ac8b34b84a65d6eb1637fcf4bb66b6bff36bd9)<br>same changes, context differs, adapted |
+| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [f239a1b](https://github.com/remicollet/php-src-security/commit/f239a1be58c80b827e3cdf9765098bd1619bec90)<br>adapted |
+| [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)<br>CVE-2026-150185 | high | Standard: Stale multibyte state in shell escaping can hang requests on ZTS builds | 8.2.37 | [f239a1b](https://github.com/remicollet/php-src-security/commit/f239a1be58c80b827e3cdf9765098bd1619bec90)<br>adapted |
+| [GHSA-m8rr-4c36-8gq4](https://github.com/php/php-src/security/advisories/GHSA-m8rr-4c36-8gq4)<br>CVE-2026-7258 | - | Standard: completes the backport; the `-d` value check of the CLI, CGI, FPM and phpdbg SAPIs now passes an unsigned char to `isalnum()`, as the official fix does in 8.2 | 8.2.31 | [b4212dd](https://github.com/remicollet/php-src-security/commit/b4212dd486848d2c7fcef3ea0844b62bfd119ec8)<br>reviewed |
+| [GHSA-hrwm-9436-5mv3](https://github.com/php/php-src/security/advisories/GHSA-hrwm-9436-5mv3)<br>CVE-2025-1735 | - | PGSQL: completes the backport; `php_pgsql_convert()` releases the escaped string when escaping fails | 8.1.33 | [5609573](https://github.com/remicollet/php-src-security/commit/56095738e51a4bf266fa3579bad84a1e4bebffeb)<br>reviewed |
+| [GHSA-r6x9-5r99-36j7](https://github.com/php/php-src/security/advisories/GHSA-r6x9-5r99-36j7)<br>CVE-2025-1218 | - | MySQLnd: completes the 7.2 port; `php_mysqlnd_greet_read()` checks that the rest of the server scramble is in the greeting packet, and the error path of `mysqlnd_stmt_prepare_read_eof()` releases what the statement owns | 8.2.34 | [79c6bff](https://github.com/remicollet/php-src-security/commit/79c6bfff509565a9d5441e0aaf1222af1cf01680)<br>reviewed |
+
+Other fixes listed in the NEWS of the branch:
+
+- SOAP: Fixed bug GH-25628 (SOAP crashes when importing the XMLDSIG schema) (8.2.37; [4e285e1](https://github.com/remicollet/php-src-security/commit/4e285e12736bbbea9427babd684a77849a417f88), identical code).
+
 ### PHP 7.2.34 Patch Level 1 (7.2.34-pl1)
 
 Source: [remicollet/php-src-security@e845325](https://github.com/remicollet/php-src-security/commit/e845325cd92cae71a81cfa950fa7a5e3ad96c8aa)
@@ -473,12 +639,12 @@ Verification: [verification/7.2.md](verification/7.2.md), 175 commits: 41 adapte
 
 Remarks from the review:
 
-- GHSA-m8rr-4c36-8gq4: the `-d` value check of the CLI, CGI, FPM and phpdbg SAPIs keeps an uncast `isalnum()` (command-line input only), as in 7.4 before its patch level 3.
-- GHSA-hrwm-9436-5mv3: when escaping fails, `php_pgsql_convert()` does not release the escaped string (a small request-scoped leak), as in 7.4 before its patch level 3.
+- GHSA-m8rr-4c36-8gq4: the `-d` value check of the CLI, CGI, FPM and phpdbg SAPIs keeps an uncast `isalnum()` (command-line input only), as in 7.4 before its patch level 3. Fixed on the branch since this patch level by [b4212dd](https://github.com/remicollet/php-src-security/commit/b4212dd486848d2c7fcef3ea0844b62bfd119ec8) ([remicollet/php-src-security#44](https://github.com/remicollet/php-src-security/pull/44)); it comes with patch level 2.
+- GHSA-hrwm-9436-5mv3: when escaping fails, `php_pgsql_convert()` does not release the escaped string (a small request-scoped leak), as in 7.4 before its patch level 3. Fixed on the branch since this patch level by [5609573](https://github.com/remicollet/php-src-security/commit/56095738e51a4bf266fa3579bad84a1e4bebffeb) ([remicollet/php-src-security#44](https://github.com/remicollet/php-src-security/pull/44)); it comes with patch level 2.
 - GHSA-658j-r8rw-q6mx: as on the supported branches, `session.upload_progress.enabled` is now off by default. The ban on changing session settings at runtime while it is on is left out: session upload progress writes no session data in this branch, as the CVE-2026-109618/109619 mitigation turned it off.
 - GHSA-3mg3-cr28-46gc: the user and script fields are escaped in the HTML and XML status pages; the JSON status page escapes none of its strings, as before.
 - GHSA-fpwc-w8rq-cr92 comes without the GH-11274 change of 7.4: 307 and 308 redirects are still followed with GET.
-- GHSA-r6x9-5r99-36j7: the 7.2 port of the fix, by Ondřej Surý, leaves out two parts of the official fix: the check that the rest of the server scramble is in the greeting packet (with a malicious server, `php_mysqlnd_greet_read()` can read up to 235 bytes past the packet, within its 2048-byte buffer) and the release of what a statement owns in the error path of `mysqlnd_stmt_prepare_read_eof()` (a leak).
+- GHSA-r6x9-5r99-36j7: the 7.2 port of the fix, by Ondřej Surý, leaves out two parts of the official fix: the check that the rest of the server scramble is in the greeting packet (with a malicious server, `php_mysqlnd_greet_read()` can read up to 235 bytes past the packet, within its 2048-byte buffer) and the release of what a statement owns in the error path of `mysqlnd_stmt_prepare_read_eof()` (a leak). Fixed on the branch since this patch level by [79c6bff](https://github.com/remicollet/php-src-security/commit/79c6bfff509565a9d5441e0aaf1222af1cf01680) ([remicollet/php-src-security#44](https://github.com/remicollet/php-src-security/pull/44)); it comes with patch level 2.
 - Not applicable, the code they fix is not in 7.2: GHSA-9fcc-425m-g385 and CVE-2024-1874 (`proc_open()` takes no command array before 7.4), GHSA-865w-9rf3-2wh5 (FPM flush command, 7.4), GHSA-p3x9-6h7p-cgfc (libxml Content-Type detection, 7.4), GHSA-w476-322c-wpvm (query preprocessing of PDO_Firebird, 8.0), GHSA-wm6j-2649-pv75 (mbfl encoding cached by the mbregex functions, 8.0), GHSA-3237-qqm7-mfv7 (`php_read_stream_all_chunks()`, 8.1), GHSA-8xr5-qppj-gvwj (PDO quoter returning a `zend_string`, 8.1) and GHSA-rwp7-7vc6-8477 (call memoized on the left of `??=`, 8.3).
 
 | Advisory | Severity | Summary | From | Commit, verification |

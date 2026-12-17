@@ -1233,5 +1233,285 @@
   "4b327540305e4468802e752ed55db708277d9891": {
     "branch": "5.6",
     "note": "Ours, merged upstream (remicollet/php-src-security#48, same change as 9c4bf00): 5.6 port of 114dbb7 after the 7.3 port 8ea25e2 (reviewed) and 06a3234. Same added checks, in 5.6 code: bounded php_mysqlnd_net_field_length() and _ll() (MYSQLND_INVALID_NET_FIELD_LENGTH, MYSQLND_OPTIONAL_UINT64_T) and all their callers in the readers and ps_codec, BAIL_IF_NOT_ENOUGH_DATA_EX() before the reads of the greeting (with the rest of the scramble, which 06a3234 left out), auth, OK, EOF, result set header, field (the length byte of the 13-byte fixed block read after a one-byte check, its 'Expected 12' warning before the check of the whole block, as in 114dbb7), prepare, change user and sha256 readers, NUL-terminated server version and plugin names, an EOF row of 5 bytes, and the release of what the statement owns in the error path of mysqlnd_stmt_prepare_read_eof() (also the connection reference of the result, as in 8ea25e2). Kept from 5.6: Sury's stricter OK message check (7a82a61 and f10baba) and the default value of COM_FIELD_LIST fields, which 5.6 still reads for mysql_list_fields(), now with the bounded decoder. NEWS lists the advisory as fixed. The 34 tests that apply to 5.6 (all but caching_sha2_password) and their fake server scenarios, in PHP 5 syntax, with SKIPIF and the output of 5.6: the COM_QUIT that the fake server reports after 'done!', 'INIT_DB's OK packet' and 'Error while reading a row' in 5.6 wording, no generic warning where Sury's OK message check (f10baba) bails first, and a skip of the sha256 tests when mysqlnd has no sha256_password plugin."
+  },
+  "751efb55fb8065634ce24f203264069851028e6d": {
+    "branch": "8.1",
+    "note": "No php-src counterpart: Ondřej Surý drops the GHSA-rwp7-7vc6-8477 backport 450c97a, which does not apply before 8.3 (the call on the left of ??= is only memoized since 8.3, php-src 1057cce). Its change to Zend/zend_opcode.c is the exact reverse of 450c97a's."
+  },
+  "cfbdb83950577d5b9af314e89358330ff2254de7": {
+    "branch": "8.1",
+    "note": "Same change as the official f3e0496 in php.ini-development and php.ini-production (session.upload_progress.enabled documented as Off, its default since the GHSA-658j-r8rw-q6mx backport), without its whitespace-only change to the line before. Comment only: the added line saying that session INI settings cannot be changed at runtime when it is On does not hold on this branch, where the GHSA-658j backport left that ban out."
+  },
+  "e52363658d68b665f3d07795e2d4867682af1c50": {
+    "branch": "8.1",
+    "note": "Same added and removed lines as the official fix 45d7350 in its nine files; only the context differs. The hook that removes the request's temporary files before _exit() goes into zend_mm_safe_error_ex(), where 8.1 ends the process when the memory limit is exhausted (the CVE-2026-109618/109619 mitigation of the official PHP-8.1-CVE branch), as 8.2 does in zend_mm_hard_limit_error(); php_request_startup() and php_module_startup() return int in 8.1, and register_http_post_files_variable_ex() void."
+  },
+  "45b409b1a2394beeba2b36c36076c32e06f4f764": {
+    "branch": "8.1",
+    "note": "Same change as the official fix 97e7c79: the late-transition loop of timezone_transitions_get() starts at the year of timestamp_begin when it is after the last stored transition, with 64-bit counters. Its ZEND_HAS_OOM() check is left out: 8.1 has no delayed out-of-memory state (8.2's 3584a98); exceeding the memory limit in this loop ends the process, as anywhere else on this branch."
+  },
+  "83031fe133386b3329610090d96611a70836f2a3": {
+    "branch": "8.1",
+    "note": "Same check as the official fix 93347ae: ps_files_path_create() rejects an invalid session ID (php_session_valid_key()) before building the path. 8.1 passes the key as a char * (strlen()) where 8.2 has a zend_string."
+  },
+  "f174e66e9f74c2d848bb5f6e3cb873d3f635dc8b": {
+    "branch": "8.1",
+    "note": "Same added and removed lines as the official fix 3344cfc in its three files; only the context differs (zend_jit_collect_calls() returns int in 8.1)."
+  },
+  "7db29602bd1f9ff7afe8c298956f62fece8d0950": {
+    "branch": "8.1",
+    "note": "Only the test of the official 0807ee3. Its Zend/zend_alloc.c change corrects a regression of 8.2's 3584a98 (zend_mm_alloc_pages() no longer retried after zend_mm_gc() freed pages); 8.1 does not have that code (no did_gc in zend_mm_alloc_pages()), and the test checks that it retries. No code change."
+  },
+  "9fe7055b7b9077ff9703bd47a7d2b2a19e55e38a": {
+    "branch": "8.1",
+    "note": "Same changes as the official fix 2871600 in ext/opcache, apart from jit/zend_jit_trace.c: its zend_jit_stop_counter_handlers(), the JIT loop over the script hash that the fix changes, does not exist in 8.1, and no other 8.1 code reads the hash entries directly. 8.1 has no Zend/zend_atomic.h: the backport adds 8.2's, with the uintptr_t acquire and release functions of the fix (MemoryBarrier() on Windows); its zend_atomic_bool_* functions are declared but not defined, as zend_atomic.c is not added, and nothing in 8.1 calls them."
+  },
+  "5b619c2412b32895b7c96345181627235c63e5e5": {
+    "branch": "8.1",
+    "note": "Same change as the official c47d357 (destroy_uploaded_files_hash() sets SG(rfc1867_uploaded_files) to NULL, so that the GHSA-626f-5vcj-8h2p fix, which destroys the list when request startup fails, cannot destroy it twice), without its whitespace-only change to a comment."
+  },
+  "77bb3e823f45fad2fa523aa5d74f856c2437ccc0": {
+    "branch": "8.0",
+    "note": "No php-src counterpart: Ondřej Surý drops the GHSA-rwp7-7vc6-8477 backport 4ca9a94, which does not apply before 8.3 (the call on the left of ??= is only memoized since 8.3, php-src 1057cce). Its change to Zend/zend_opcode.c is the exact reverse of 4ca9a94's."
+  },
+  "f9f954f0cea9a58992a28b8e395c5de3709ff260": {
+    "branch": "8.0",
+    "note": "Same change as the official f3e0496 in php.ini-development and php.ini-production (session.upload_progress.enabled documented as Off, its default since the GHSA-658j-r8rw-q6mx backport), without its whitespace-only change to the line before; 8.0's http:// link to the manual becomes the https:// one of 8.2. Comment only: the added line saying that session INI settings cannot be changed at runtime when it is On does not hold on this branch, where the GHSA-658j backport left that ban out."
+  },
+  "524dcf9a4830bf566770fc87a6afa2ca213a9b59": {
+    "branch": "8.0",
+    "note": "Same added and removed lines as the official fix 45d7350 in its nine files; only the context differs. The hook that removes the request's temporary files before _exit() goes into zend_mm_safe_error_ex(), where 8.0 ends the process when the memory limit is exhausted (the CVE-2026-109618/109619 mitigation of the official PHP-8.0-CVE branch), as 8.2 does in zend_mm_hard_limit_error(); the other differences are 8.0 signatures and neighbouring lines (zend_error_cb, zend_stream_open_function, zend_observer_startup(), UNREGISTER_INI_ENTRIES())."
+  },
+  "6f3b36023d3836e7a655edd98c207caf0b34333d": {
+    "branch": "8.0",
+    "note": "Same added and removed lines as the official fix ad97abd in ext/standard/exec.c, TSRM/tsrm_win32.c and win32/codepage.h; only the context differs (register, a fall-through comment). In ext/standard/proc_open.c the same change, php_win32_cp_conv_cmd_to_w() instead of php_win32_cp_conv_any_to_w() for the Windows command line, applies to 8.0's char *command where 8.2 has a zend_string."
+  },
+  "a974b9793446be03d37749de1220b30225b9abf0": {
+    "branch": "8.0",
+    "note": "The official fix 83420fa in 8.0's firebird_fetch_blob(), which hands the BLOB back through char **ptr and *len: the length becomes the number of bytes read (cur_len) instead of the announced one. 8.0's PDO ignores the result of get_col(), so returning no BLOB after a failed read, which the official fix does by freeing the string, comes with Ondřej Surý's 69b2bd4 (reviewed)."
+  },
+  "15e1253294e68741b2bcac8922b6df8e3cd2ad7c": {
+    "branch": "8.0",
+    "official": "5e9f4aded30a5b2451c5cc04eb1414c1a57d6d4e",
+    "note": "Same added and removed lines as 5e9f4ad, the 8.2 version of this fix (PHP 8.2.37); only the context differs (8.0's ZEND_HASH_FOREACH_END()). 797e3ea, the version of the newer branches, also adds a fixupInProgress table to sdlCtx."
+  },
+  "b7ef00a9ecdae280be84b6a5bcd97d00aaa908fe": {
+    "branch": "8.0",
+    "note": "Same change as the official fix 4c8dc6d, apart from ZEND_FALLTHROUGH, which 8.0 does not define and which the backport leaves as a comment (the case falls through all the same); the other differences are context (8.0's loop over type->attributes)."
+  },
+  "526178f75e5c6749465c4f529f524176a466f411": {
+    "branch": "8.0",
+    "note": "Same added lines as the official fix 0c69d11; the removed comment only differs by a typo in 8.0 (\"Therefor\")."
+  },
+  "2ef72131e462526df55313b4a9b35669cc2f6ea3": {
+    "branch": "8.0",
+    "note": "Same check as the official fix 93347ae: ps_files_path_create() rejects an invalid session ID (php_session_valid_key()) before building the path. 8.0 passes the key as a char * (strlen()) where 8.2 has a zend_string."
+  },
+  "0abe506e120db6586a6712f214d4559bd5a7384b": {
+    "branch": "8.0",
+    "note": "Same added and removed lines as the official fix b7fee45; only the context differs (zend_bool where 8.2 has bool)."
+  },
+  "08a94e81ade12a50128134f1f616a326249089ed": {
+    "branch": "8.0",
+    "note": "Same added and removed lines as the official bf786d0 (the trigger passed to zend_real_jit_func(), which the GHSA-72xx-jh52-448m fix 3344cfc builds on); only the context differs: 8.0's zend_runtime_jit() and zend_jit_hot_func() compile without zend_try."
+  },
+  "d783a93bb6a49e0a45099e3f089234cf0314e634": {
+    "branch": "8.0",
+    "note": "Same added and removed lines as the official fix 3344cfc in its three files; only the context differs (zend_jit_collect_calls() returns int, zend_bool, whitespace)."
+  },
+  "d66460e5725285803aa9a0e675dd85701f2851c5": {
+    "branch": "8.0",
+    "note": "Same changes as the official fix 2871600 in ext/opcache, on 8.0's hash keys (const char * and key_length where 8.2 has a zend_string, zend_accel_hash_str_find_entry()), apart from jit/zend_jit_trace.c: its zend_jit_stop_counter_handlers() does not exist in 8.0, and no other 8.0 code reads the hash entries directly. 8.0 has no Zend/zend_atomic.h: the backport adds 8.2's, as in 8.1 (9fe7055)."
+  },
+  "7e065f106fb6e950e8bd89a5bb9b5cbd69c68796": {
+    "branch": "8.0",
+    "note": "Same change as the official c47d357 (destroy_uploaded_files_hash() sets SG(rfc1867_uploaded_files) to NULL, so that the GHSA-626f-5vcj-8h2p fix, which destroys the list when request startup fails, cannot destroy it twice), without its whitespace-only change to a comment."
+  },
+  "69b2bd4c6ce5f7844830919e32efc21a64e45a3f": {
+    "branch": "8.0",
+    "note": "No php-src counterpart: Ondřej Surý's completion of the GHSA-jh9v-8282-q3w8 backport a974b97 for 8.0 and older, where PDO does not check the result of get_col(). When reading the BLOB fails, firebird_fetch_blob() now returns no BLOB (*ptr NULL, *len 0), as the official fix does in 8.1 and later by freeing the string; the buffer stays in S->fetch_buf[colno], freed with the statement. The length and the terminating NUL are set at cur_len after that check."
+  },
+  "9a0a020ff74083b9d30666c041b515f0ff8f4d3c": {
+    "branch": "7.4",
+    "note": "No php-src counterpart: Ondřej Surý drops the GHSA-rwp7-7vc6-8477 backport 7c40f3b, which does not apply before 8.3 (the call on the left of ??= is only memoized since 8.3, php-src 1057cce). Its change to Zend/zend_opcode.c is the exact reverse of 7c40f3b's."
+  },
+  "421500e86701d80b3d1ddb80a9a407716290d8f8": {
+    "branch": "7.4",
+    "note": "Same added and removed lines as the 8.0 backport f9f954f of the official f3e0496 (session.upload_progress.enabled documented as Off, its default since the GHSA-658j-r8rw-q6mx backport), with the same comment-only caveat: the added line saying that session INI settings cannot be changed at runtime when it is On does not hold on this branch, where the GHSA-658j backport left that ban out."
+  },
+  "aae977ed00ede97edaac12eaa47a3032fb756687": {
+    "branch": "7.4",
+    "note": "Same added and removed lines as the official fix 45d7350 in its nine files, as in the 8.0 backport 524dcf9; only the context differs. The hook that removes the request's temporary files before _exit() goes into zend_mm_safe_error_ex(), where 7.4 ends the process when the memory limit is exhausted (the CVE-2026-109618/109619 mitigation), as 8.2 does in zend_mm_hard_limit_error()."
+  },
+  "7792f46bc74d5d4f01093041cc0dfc3cfc3168b9": {
+    "branch": "7.4",
+    "note": "Same changes as the 8.0 backport 6f3b360 of the official fix ad97abd, apart from types: its two helpers in ext/standard/exec.c return zend_bool (1 or 0) instead of bool, and the Windows command line in ext/standard/proc_open.c is converted into 7.4's tmp_len. The multibyte state reset of GHSA-m3cg-vcm6-v2vc goes through the same php_mb_reset() of ext/standard/php_string.h."
+  },
+  "b5e0f0ef82b9c12f74928d290a34815870af429f": {
+    "branch": "7.4",
+    "note": "Same added and removed lines as the 8.0 backport a974b97 of the official fix 83420fa: the BLOB length becomes the number of bytes read (cur_len) instead of the announced one. Returning no BLOB after a failed read comes with Ondřej Surý's d9c4d37 (reviewed)."
+  },
+  "a0f26d72e9597d3299aa51ad9664a08dbb42e197": {
+    "branch": "7.4",
+    "official": "5e9f4aded30a5b2451c5cc04eb1414c1a57d6d4e",
+    "note": "Same added and removed lines as 5e9f4ad, the 8.2 version of this fix (PHP 8.2.37), and as the 8.0 backport 15e1253; only the context differs (ZEND_HASH_FOREACH_END()). 797e3ea, the version of the newer branches, also adds a fixupInProgress table to sdlCtx."
+  },
+  "43bf6bdf84ac15522604cad22c543f4dc398cf6b": {
+    "branch": "7.4",
+    "note": "Same added and removed lines as the 8.0 backport b7ef00a of the official fix 4c8dc6d: ZEND_FALLTHROUGH, which 7.4 does not define, is left as a comment (the case falls through all the same); the other differences are context."
+  },
+  "50a0592d9f022c0bc0e8202182dc2e4b954c5428": {
+    "branch": "7.4",
+    "note": "Same changes as the official fix 0c69d11 (and the 8.0 backport 526178f), with zend_bool and 1 or 0 where 8.2 has bool, true and false; the other differences are 7.4 context (php7_module, php7-script, return instead of RETURN_THROWS())."
+  },
+  "fceb60cf4598f6df7e51b5143ef2067dabd7187c": {
+    "branch": "7.4",
+    "note": "Same changes as the official fix 281b947 (and the 8.0 backport 8f28b4d), with zend_bool and 1 or 0 where 8.2 has bool, true and false; the other differences are context."
+  },
+  "baea8de7500de4618f5e021b0ba509c1db101485": {
+    "branch": "7.4",
+    "note": "Same check as the official fix 93347ae: ps_files_path_create() rejects an invalid session ID (php_session_valid_key()) before building the path. 7.4 passes the key as a char * (strlen()) where 8.2 has a zend_string; same lines as the 8.0 backport 2ef7213."
+  },
+  "3162a166d647bd08596bacb03ae075785a3f77fe": {
+    "branch": "7.4",
+    "note": "Same added and removed lines as the official fix b7fee45; only the context differs (zend_bool where 8.2 has bool)."
+  },
+  "d1993a1ccc0986c30066e1cfd4ec892d778f54fb": {
+    "branch": "7.4",
+    "note": "Same added and removed lines as the 8.0 backport d66460e of the official fix 2871600, on 7.4's hash keys (const char * and key_length). 7.4 has no JIT, so the change to jit/zend_jit_trace.c has no place, and no other 7.4 code reads the hash entries directly. 7.4 has no Zend/zend_atomic.h: the backport adds 8.2's, as in 8.1 and 8.0."
+  },
+  "fdd93f2a1e1811c574914cb8d1f29572d0e0a904": {
+    "branch": "7.4",
+    "note": "Same change as the official c47d357 (destroy_uploaded_files_hash() sets SG(rfc1867_uploaded_files) to NULL, so that the GHSA-626f-5vcj-8h2p fix, which destroys the list when request startup fails, cannot destroy it twice), without its whitespace-only change to a comment."
+  },
+  "d9c4d374ac4e0a8eeaf2ff8f84aac8c243d58939": {
+    "branch": "7.4",
+    "note": "No php-src counterpart: Ondřej Surý's completion of the GHSA-jh9v-8282-q3w8 backport b5e0f0e for 8.0 and older, where PDO does not check the result of get_col(); same lines as the 8.0 commit 69b2bd4. When reading the BLOB fails, firebird_fetch_blob() now returns no BLOB (*ptr NULL, *len 0), as the official fix does in 8.1 and later by freeing the string; the buffer stays in S->fetch_buf[colno], freed with the statement. The length and the terminating NUL are set at cur_len after that check."
+  },
+  "c47da60808427480d40a35950ee891ef57f70079": {
+    "branch": "7.3",
+    "note": "Fix proposed from here (remicollet/php-src-security#43). Before 8.2, the -d value check that the official fix a384187 casts in main/php_ini_builder.c is duplicated in the CLI, CGI, FPM and phpdbg SAPIs; this casts it to unsigned char there too, the only change. Same added and removed lines as the 7.4 fix 2c4b0c4."
+  },
+  "d0dfe695d62092b0a22a21072bd716832aeeecf2": {
+    "branch": "7.3",
+    "note": "Fix proposed from here (remicollet/php-src-security#43). Before 8.1, php_pgsql_convert() hands the escaped string over to new_val on success instead of copying it, so the backport of the official fix 9376aee left it unreleased when PQescapeStringConn() fails; this releases it on that error path only, the only change. Same added and removed lines as the 7.4 fix 68c07d5."
+  },
+  "60212dffafb92d480c575258a4dbf0936ab4532a": {
+    "branch": "7.3",
+    "note": "Same change as the official f3e0496 in php.ini-development and php.ini-production (session.upload_progress.enabled documented as Off, its default since the GHSA-658j-r8rw-q6mx backport), without its whitespace-only change to the line before; 7.3 keeps its http:// link to the manual. Comment only: the added line saying that session INI settings cannot be changed at runtime when it is On does not hold on this branch, where the GHSA-658j backport left that ban out."
+  },
+  "aaf1d1f5c0eef25c7bda550af136b210456de204": {
+    "branch": "7.3",
+    "note": "Same change as the official c47d357 (destroy_uploaded_files_hash() sets SG(rfc1867_uploaded_files) to NULL, so that the GHSA-626f-5vcj-8h2p fix, which destroys the list when request startup fails, cannot destroy it twice), without its whitespace-only change to a comment; 7.3 unlinks the files with zend_hash_apply()."
+  },
+  "8a559f8aa80b233ca3ca564bea28faeaa3667f15": {
+    "branch": "7.3",
+    "note": "Same added and removed lines as the 7.4 backport aae977e of the official fix 45d7350, apart from the flags of the upload file in main/rfc1867.c: 7.3 passes PHP_TMP_FILE_OPEN_BASEDIR_CHECK, its name for the bit that 7.4 calls PHP_TMP_FILE_OPEN_BASEDIR_CHECK_ON_FALLBACK (1 before the fix), with the new PHP_TMP_FILE_TRACK. The hook that removes the request's temporary files before _exit() goes into zend_mm_safe_error_ex(), where 7.3 ends the process when the memory limit is exhausted (the CVE-2026-109618/109619 mitigation)."
+  },
+  "2e2d737acca21eeb92909ca42beb4d5ce6cb4d2e": {
+    "branch": "7.3",
+    "note": "Same changes as the 7.4 backport 7792f46 of the official fix ad97abd, with the loop counters declared at the top of their blocks and zend_bool for the validate flag; the Windows command line in ext/standard/proc_open.c is converted from 7.3's command_len. The multibyte state reset of GHSA-m3cg-vcm6-v2vc goes through php_mb_reset() of ext/standard/php_string.h."
+  },
+  "d828019645bd2e77c4ab8227dd6cc19a2a4d5d40": {
+    "branch": "7.3",
+    "note": "The official fix 83420fa together with Ondřej Surý's completion for 8.0 and older, in one commit: firebird_fetch_blob() ends with the same code as in 7.4 after b5e0f0e and d9c4d37. When reading the BLOB fails, it returns no BLOB (*ptr NULL, *len 0), as the official fix does in 8.1 and later by freeing the string, since PDO does not check the result of get_col() before 8.1; otherwise the length becomes the number of bytes read (cur_len) instead of the announced one."
+  },
+  "6976b1929eaf70fd5def52e386db95084d200677": {
+    "branch": "7.3",
+    "official": "5e9f4aded30a5b2451c5cc04eb1414c1a57d6d4e",
+    "note": "Same added and removed lines as 5e9f4ad, the 8.2 version of this fix (PHP 8.2.37), and as the 7.4 backport a0f26d7; only the context differs. 797e3ea, the version of the newer branches, also adds a fixupInProgress table to sdlCtx."
+  },
+  "4930d40d3b48128c164ec40054cb2f161b234a89": {
+    "branch": "7.3",
+    "note": "Same added and removed lines as the 7.4 backport 43bf6bd of the official fix 4c8dc6d, ZEND_FALLTHROUGH being a fallthrough comment (the case falls through all the same); the other differences are context."
+  },
+  "4831f8a6fdfe4157932ce9ceb23b34c8978ffeb5": {
+    "branch": "7.3",
+    "note": "Same added and removed lines as the 7.4 backport 50a0592 of the official fix 0c69d11: zend_bool and 1 or 0 where 8.2 has bool, true and false; the other differences are context (php7_module, return instead of RETURN_THROWS())."
+  },
+  "db0e0e10f63e41f3c80239e50d6feab3396d57a1": {
+    "branch": "7.3",
+    "note": "Same added and removed lines as the 7.4 backport fceb60c of the official fix 281b947: zend_bool and 1 or 0 where 8.2 has bool, true and false; the other differences are context."
+  },
+  "9d240f128c3d674e9157fdcedda2efb77c821cc8": {
+    "branch": "7.3",
+    "note": "Same check as the official fix 93347ae: ps_files_path_create() rejects an invalid session ID (php_session_valid_key()) before building the path. 7.3 passes the key as a char * (strlen()) where 8.2 has a zend_string; same lines as the 7.4 backport baea8de."
+  },
+  "cd3c691a493cdea26a98cd668ab7a6c366d9a23f": {
+    "branch": "7.3",
+    "note": "Same changes as the 7.4 backport d1993a1 of the official fix 2871600, apart from Zend/zend_atomic.h, which is not added: ext/opcache/zend_accelerator_hash.h defines the two uintptr_t acquire and release functions the fix uses (__atomic builtins with GCC and clang; on Windows a volatile access with MemoryBarrier(), windows.h coming from Zend/zend_config.w32.h). 7.3 has no JIT, and no other 7.3 code reads the hash entries directly."
+  },
+  "72a6e8094ca84892ce9b212ebc3f8bba2ab10cca": {
+    "branch": "7.3",
+    "note": "Same added and removed lines as the official fix d4ef038; only the context differs (mysqlnd_mbcharlen_gb18030() and mysqlnd_mbcharlen_utf32() take their argument without const in 7.3)."
+  },
+  "799681fbf679438d8df8d5c39393966c86231018": {
+    "branch": "7.3",
+    "note": "Same added and removed lines as the official fix b7fee45; only the context differs (zend_bool where 8.2 has bool)."
+  },
+  "b4212dd486848d2c7fcef3ea0844b62bfd119ec8": {
+    "branch": "7.2",
+    "note": "Fix proposed from here (remicollet/php-src-security#44). Before 8.2, the -d value check that the official fix a384187 casts in main/php_ini_builder.c is duplicated in the CLI, CGI, FPM and phpdbg SAPIs; this casts it to unsigned char there too, the only change. Same added and removed lines as the 7.4 fix 2c4b0c4."
+  },
+  "56095738e51a4bf266fa3579bad84a1e4bebffeb": {
+    "branch": "7.2",
+    "note": "Fix proposed from here (remicollet/php-src-security#44). Before 8.1, php_pgsql_convert() hands the escaped string over to new_val on success instead of copying it, so the backport of the official fix 9376aee left it unreleased when PQescapeStringConn() fails; this releases it on that error path only, the only change. Same patch as the 7.4 fix 68c07d5, with zend_string_release(), as 7.2 has no zend_string_release_ex()."
+  },
+  "79c6bfff509565a9d5441e0aaf1222af1cf01680": {
+    "branch": "7.2",
+    "note": "Fix proposed from here (remicollet/php-src-security#44). Adds the two parts of the official fix 114dbb7 that Ondřej Surý's port 06a3234 left out, with the same lines: php_mysqlnd_greet_read() checks that the rest of the server scramble is in the packet (BAIL_IF_NOT_ENOUGH_DATA_EX()) before copying it, and the error path of mysqlnd_stmt_prepare_read_eof() releases the connection reference and the execute command buffer before the memset() that resets the statement. The buffer is freed with mnd_pefree(..., stmt->persistent), as 7.2 allocates it with mnd_pemalloc() (the official fix has mnd_efree())."
+  },
+  "72878fec18e2e40aac60951ecb6c36a2b8e9e50d": {
+    "branch": "7.2",
+    "note": "Same change as the official f3e0496 in php.ini-development and php.ini-production (session.upload_progress.enabled documented as Off, its default since the GHSA-658j-r8rw-q6mx backport), without its whitespace-only change to the line before; 7.2 keeps its http:// link to the manual. Same lines as the 7.3 backport 60212df. Comment only: the added line saying that session INI settings cannot be changed at runtime when it is On does not hold on this branch, where the GHSA-658j backport left that ban out."
+  },
+  "d2273fe6a8e0a839dc3e24a1f7bb218e0ea49d01": {
+    "branch": "7.2",
+    "note": "Same change as the official c47d357 (destroy_uploaded_files_hash() sets SG(rfc1867_uploaded_files) to NULL, so that the GHSA-626f-5vcj-8h2p fix, which destroys the list when request startup fails, cannot destroy it twice), without its whitespace-only change to a comment; 7.2 unlinks the files with zend_hash_apply()."
+  },
+  "9f8e88516c6868453da2c1ad6cdb05049fc4029b": {
+    "branch": "7.2",
+    "note": "Same added and removed lines as the 7.3 backport 8a559f8 of the official fix 45d7350: the upload file is opened with PHP_TMP_FILE_OPEN_BASEDIR_CHECK, 7.2's name for the bit that 7.4 calls PHP_TMP_FILE_OPEN_BASEDIR_CHECK_ON_FALLBACK, and the new PHP_TMP_FILE_TRACK. The hook that removes the request's temporary files before _exit() goes into zend_mm_safe_error_ex(), where 7.2 ends the process when the memory limit is exhausted (the CVE-2026-109618/109619 mitigation)."
+  },
+  "f239a1be58c80b827e3cdf9765098bd1619bec90": {
+    "branch": "7.2",
+    "note": "Same added and removed lines as the 7.3 backport 2e2d737 of the official fix ad97abd (loop counters declared at the top of their blocks, zend_bool for the validate flag, the Windows command line converted from command_len). The multibyte state reset of GHSA-m3cg-vcm6-v2vc goes through php_mb_reset() of ext/standard/php_string.h."
+  },
+  "c192f6af40413e340bd18d9f2dfbe03902d704e5": {
+    "branch": "7.2",
+    "note": "The official fix 83420fa together with Ondřej Surý's completion for 8.0 and older, in one commit, with the same lines as the 7.3 backport d828019. When reading the BLOB fails, firebird_fetch_blob() returns no BLOB (*ptr NULL, *len 0), as the official fix does in 8.1 and later by freeing the string, since PDO does not check the result of get_col() before 8.1; otherwise the length becomes the number of bytes read (cur_len) instead of the announced one."
+  },
+  "60995c540ffee09e45fb60608b2b805a7d7a2285": {
+    "branch": "7.2",
+    "official": "5e9f4aded30a5b2451c5cc04eb1414c1a57d6d4e",
+    "note": "Same added and removed lines as 5e9f4ad, the 8.2 version of this fix (PHP 8.2.37), and as the 7.3 backport 6976b19; only the context differs. 797e3ea, the version of the newer branches, also adds a fixupInProgress table to sdlCtx."
+  },
+  "e6ac8b34b84a65d6eb1637fcf4bb66b6bff36bd9": {
+    "branch": "7.2",
+    "note": "Same added and removed lines as the 7.3 backport 4930d40 of the official fix 4c8dc6d, ZEND_FALLTHROUGH being a fallthrough comment (the case falls through all the same); the other differences are context."
+  },
+  "b122c89de9a243e4fd8b4b353a08d1120f0784f8": {
+    "branch": "7.2",
+    "note": "Same added and removed lines as the 7.4 backport 50a0592 of the official fix 0c69d11: zend_bool and 1 or 0 where 8.2 has bool, true and false; the other differences are context (php7_module, return instead of RETURN_THROWS())."
+  },
+  "fca47e53bbaefd723a5a8b03374a83fce03d7f5c": {
+    "branch": "7.2",
+    "note": "Same added and removed lines as the 7.4 backport fceb60c of the official fix 281b947: zend_bool and 1 or 0 where 8.2 has bool, true and false; the other differences are context."
+  },
+  "982200998d549cc9c111cc4b8cdcc7330eb645eb": {
+    "branch": "7.2",
+    "note": "Same check as the official fix 93347ae: ps_files_path_create() rejects an invalid session ID (php_session_valid_key()) before building the path. 7.2 passes the key as a char * (strlen()) where 8.2 has a zend_string; same lines as the 7.4 backport baea8de."
+  },
+  "cc72114160d4b194072920622090bd12a0050dcb": {
+    "branch": "7.2",
+    "note": "Same changes as the 7.3 backport cd3c691 of the official fix 2871600, on 7.2's hash entries (char *key): Zend/zend_atomic.h is not added, ext/opcache/zend_accelerator_hash.h defines the two uintptr_t acquire and release functions the fix uses (__atomic builtins with GCC and clang; on Windows a volatile access with MemoryBarrier(), windows.h coming from Zend/zend_config.w32.h). 7.2 has no JIT, and no other 7.2 code reads the hash entries directly."
+  },
+  "d773288538614826c7ff1c00399536bb9febd7b1": {
+    "branch": "7.2",
+    "note": "Same added and removed lines as the official fix d4ef038; only the context differs (mysqlnd_mbcharlen_gb18030() and mysqlnd_mbcharlen_utf32() take their argument without const in 7.2)."
+  },
+  "f6a3a467e2201fbaa745a3a2eff76dbb1713e131": {
+    "branch": "7.2",
+    "note": "The official fix b7fee45 in php_mysqlnd_greet_read() (the second scramble part is checked before it is copied) and _mysqlnd_pestrndup(), with the same lines. Its change to php_mysqlnd_rset_field_read() has no place in 7.2: since Ondřej Surý's port 06a3234 (reviewed), 7.2 checks for the 13 bytes of the length byte and the fixed-length fields (BAIL_IF_NOT_ENOUGH_DATA_EX(1 + 2 + 4 + 1 + 2 + 1 + 2)) before reading them, and reads the default length with the bounded php_mysqlnd_net_field_length(), which returns an invalid length when no byte is left."
   }
 }
