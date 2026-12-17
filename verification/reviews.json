@@ -1345,7 +1345,7 @@
   },
   "7792f46bc74d5d4f01093041cc0dfc3cfc3168b9": {
     "branch": "7.4",
-    "note": "Same changes as the 8.0 backport 6f3b360 of the official fix ad97abd, apart from types: its two helpers in ext/standard/exec.c return zend_bool (1 or 0) instead of bool, and the Windows command line in ext/standard/proc_open.c is converted into 7.4's tmp_len. The multibyte state reset of GHSA-m3cg-vcm6-v2vc goes through the same php_mb_reset() of ext/standard/php_string.h."
+    "note": "Same changes as the 8.0 backport 6f3b360 of the official fix ad97abd, apart from types: its two helpers in ext/standard/exec.c return zend_bool (1 or 0) instead of bool, and the Windows command line in ext/standard/proc_open.c is converted into 7.4's tmp_len. The multibyte state reset of GHSA-m3cg-vcm6-v2vc goes through the same php_mb_reset() of ext/standard/php_string.h. The validate member of the Windows-only php_escape_shell_win32_decoder stayed bool, which 7.4 does not define: the Windows build fails (C2061) until acc72f7."
   },
   "b5e0f0ef82b9c12f74928d290a34815870af429f": {
     "branch": "7.4",
@@ -1387,6 +1387,10 @@
   "d9c4d374ac4e0a8eeaf2ff8f84aac8c243d58939": {
     "branch": "7.4",
     "note": "No php-src counterpart: Ondřej Surý's completion of the GHSA-jh9v-8282-q3w8 backport b5e0f0e for 8.0 and older, where PDO does not check the result of get_col(); same lines as the 8.0 commit 69b2bd4. When reading the BLOB fails, firebird_fetch_blob() now returns no BLOB (*ptr NULL, *len 0), as the official fix does in 8.1 and later by freeing the string; the buffer stays in S->fetch_buf[colno], freed with the statement. The length and the terminating NUL are set at cur_len after that check."
+  },
+  "acc72f72a44ad321bab38f37d4bd80c369db1b08": {
+    "branch": "7.4",
+    "note": "No php-src counterpart: completion of 7792f46 (remicollet/php-src-security#50). The validate member of the Windows-only php_escape_shell_win32_decoder in ext/standard/exec.c becomes zend_bool, as in the 7.3 and 7.2 backports: 7.4 does not define bool, and the Windows build failed with C2061. Nothing else changes."
   },
   "c47da60808427480d40a35950ee891ef57f70079": {
     "branch": "7.3",

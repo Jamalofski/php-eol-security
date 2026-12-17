@@ -301,9 +301,9 @@ The patch level 2 base is the tag itself; the patch level 1 fix sits on the `PHP
 
 ### PHP 7.4.33 Patch Level 4 (7.4.33-pl4)
 
-Source: [remicollet/php-src-security@cdb9eda](https://github.com/remicollet/php-src-security/commit/cdb9eda202b5acb44e811c13f10802b29395e3b1)
+Source: [remicollet/php-src-security@acc72f7](https://github.com/remicollet/php-src-security/commit/acc72f72a44ad321bab38f37d4bd80c369db1b08)
 (branch `PHP-7.4-security-backports`): 84 security fixes: the 71 of patch level 3 and 13 of the php-src release of 2026-12-17 (8.2.37).
-Verification: [verification/7.4.md](verification/7.4.md), 171 commits: 55 adapted, 1 clean merge, 37 identical, 18 identical code, NEWS/tests differ, 8 no official commit, 45 no official commit, NEWS/tests only, 7 same changes, context differs.
+Verification: [verification/7.4.md](verification/7.4.md), 172 commits: 55 adapted, 1 clean merge, 37 identical, 18 identical code, NEWS/tests differ, 9 no official commit, 45 no official commit, NEWS/tests only, 7 same changes, context differs.
 
 Remarks from the review:
 
@@ -324,7 +324,7 @@ Remarks from the review:
 | [GHSA-8mvj-9vcm-2r68](https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68)<br>CVE-2026-150728 | medium | Session: Session files handler leaks path existence in strict mode | 8.2.37 | [baea8de](https://github.com/remicollet/php-src-security/commit/baea8de7500de4618f5e021b0ba509c1db101485)<br>adapted |
 | [GHSA-m3cq-rxj5-32q9](https://github.com/php/php-src/security/advisories/GHSA-m3cq-rxj5-32q9)<br>CVE-2026-151055 | medium | SOAP: SOAP WSDL schema attribute that refers to itself can crash PHP | 8.2.37 | [69d5bc4](https://github.com/remicollet/php-src-security/commit/69d5bc4e0cca8679bde3e91f5a78477118254f42)<br>identical |
 | [GHSA-2j6r-mvv5-p6pf](https://github.com/php/php-src/security/advisories/GHSA-2j6r-mvv5-p6pf)<br>CVE-2026-151056 | medium | SOAP: SOAP WSDL schema group references resolved without a depth limit can crash PHP | 8.2.37 | [a0f26d7](https://github.com/remicollet/php-src-security/commit/a0f26d72e9597d3299aa51ad9664a08dbb42e197), [43bf6bd](https://github.com/remicollet/php-src-security/commit/43bf6bdf84ac15522604cad22c543f4dc398cf6b)<br>same changes, context differs, adapted |
-| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [7792f46](https://github.com/remicollet/php-src-security/commit/7792f46bc74d5d4f01093041cc0dfc3cfc3168b9)<br>adapted |
+| [GHSA-8w5p-3fr7-83xp](https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp)<br>CVE-2026-128988 | critical | Standard: Shell escaping bypass with legacy charsets can lead to command injection | 8.2.37 | [7792f46](https://github.com/remicollet/php-src-security/commit/7792f46bc74d5d4f01093041cc0dfc3cfc3168b9), [acc72f7](https://github.com/remicollet/php-src-security/commit/acc72f72a44ad321bab38f37d4bd80c369db1b08)<br>adapted, reviewed |
 | [GHSA-m3cg-vcm6-v2vc](https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc)<br>CVE-2026-150185 | high | Standard: Stale multibyte state in shell escaping can hang requests on ZTS builds | 8.2.37 | [7792f46](https://github.com/remicollet/php-src-security/commit/7792f46bc74d5d4f01093041cc0dfc3cfc3168b9)<br>adapted |
 
 Other fixes listed in the NEWS of the branch:

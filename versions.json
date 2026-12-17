@@ -34,7 +34,7 @@
   "7.4": {
     "php_src_repo": "remicollet/php-src-security",
     "php_src_branch": "PHP-7.4-security-backports",
-    "php_src_sha": "cdb9eda202b5acb44e811c13f10802b29395e3b1",
+    "php_src_sha": "acc72f72a44ad321bab38f37d4bd80c369db1b08",
     "base_tag": "php-7.4.33",
     "base_commit": "dca8d5565b947270a29f232bc54efd9df3b92b94",
     "base_version": "7.4.33",
