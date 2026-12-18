@@ -20,9 +20,7 @@ named "PHP 8.1.34 Patch Level 1", "Patch Level 2"…
 - Which zip: Thread Safe (`php-<version>-Win32-…`) for Apache with mod_php, as only it
   contains the Apache module; NTS (`php-<version>-nts-Win32-…`) for IIS, nginx or the
   command line. Take x64 or x86 to match your server. The devel packs are only for
-  building extensions. Since patch level 3 of 8.1, 8.0 and 7.4 and patch level 1 of 7.3
-  and 7.2, releases no longer carry the debug and test packs, which almost nobody
-  downloaded.
+  building extensions.
 
 Current patch levels. Each one carries the php-src security fixes backported since the
 end of life of the branch by Remi Collet and Ondřej Surý, listed in
@@ -34,13 +32,9 @@ end of life of the branch by Remi Collet and Ondřej Surý, listed in
 | 8.1 | **PHP 8.1.34 Patch Level 4** (`8.1.34-pl4`) | `vs16` (MSVC v142, Visual C++ 2019) |
 | 8.0 | **PHP 8.0.30 Patch Level 4** (`8.0.30-pl4`) | `vs16` (MSVC v142, Visual C++ 2019) |
 | 7.4 | **PHP 7.4.33 Patch Level 4** (`7.4.33-pl4`) | `vc15` (MSVC v141, Visual C++ 2017) |
-| 7.3 | **PHP 7.3.33 Patch Level 2** (`7.3.33-pl2`) | `vc15` (MSVC v141, Visual C++ 2017) |
-| 7.2 | **PHP 7.2.34 Patch Level 2** (`7.2.34-pl2`) | `vc15` (MSVC v141, Visual C++ 2017) |
+| 7.3 | **PHP 7.3.33 Patch Level 2** (`7.3.33-pl2`) | `VC15` (MSVC v141, Visual C++ 2017) |
+| 7.2 | **PHP 7.2.34 Patch Level 2** (`7.2.34-pl2`) | `VC15` (MSVC v141, Visual C++ 2017) |
 | 5.6 | **PHP 5.6.40 Patch Level 1** (`5.6.40-pl1`) | `VC11` (MSVC v110, Visual C++ 2012) |
-
-For 8.1, 8.0 and 7.4, patch level 1 carried only the fix for CVE-2026-109618 and
-CVE-2026-109619 that the PHP team published for these branches. 7.3, 7.2 and 5.6 start
-at patch level 1 with all the backports of their branch.
 
 PHP 5.6 needs the
 [Visual C++ 2012 Update 4 redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist#visual-studio-2012-vc-110-update-4-no-longer-supported)
@@ -62,13 +56,13 @@ PHP 5.6 needs the
 
 | | |
 |---|---|
-| Sources | the last official release of the branch plus the php-src security fixes backported since by Remi Collet and Ondřej Surý in [remicollet/php-src-security](https://github.com/remicollet/php-src-security) and checked commit by commit against php-src (see below); pinned per branch in [versions.json](versions.json). The only change made here is the version string |
+| Sources | the last official release of the branch plus the php-src security fixes backported since by Remi Collet and Ondřej Surý in [remicollet/php-src-security](https://github.com/remicollet/php-src-security) and checked commit by commit against php-src (see below); pinned per branch in [versions.json](versions.json). The only change made here is the version string, and for 5.6 the packaging commands of `win32\build\Makefile` |
 | Build Provider | `Jamal TANTAOUI (unofficial EOL security build) - https://github.com/Jamalofski/php-eol-security` (8.0 and later; PHP 7 and 5.6 have no such entry) |
 | Toolchain | the one of the official builds of the branch (table above), on `windows-2022` |
 | Build scripts | the official [php/php-windows-builder](https://github.com/php/php-windows-builder) (pinned commit): same configure flags and PGO as the official releases of the branch; for PHP 7, the workflow adds back OCI8 and PDO_OCI, which the PHP 7 releases shipped and the builder no longer enables. The builder starts at 7.1: PHP 5.6 is built by [`php56-vc11.yml`](.github/workflows/php56-vc11.yml) as its official releases were, with Visual C++ 2012 installed from Microsoft's images, the PHP 5.x SDK and `nmake snap` |
-| Oracle SDK | OCI8 and PDO_OCI are built against the current Oracle Instant Client SDK, as the official builder does |
+| Oracle SDK | OCI8 and PDO_OCI are built against the current Oracle Instant Client SDK, as the official builder does; for 5.6, against SDKs pinned by SHA-256 (23.26 for x64, 21.23 for x86, Oracle's last 32-bit client) |
 | Dependencies | official packages from downloads.php.net for the branch. The package series of 7.3 and 7.2 stopped in 2020-2021 (OpenSSL 1.1.1l and 1.1.1g, curl 7.70.0 and 7.67.0, zlib 1.2.11): their builds take the newer vc15 packages of 7.4 for OpenSSL (1.1.1s, the last vc15 build published), curl, nghttp2, libssh2, libxml2 and zlib (`deps_overrides` in [versions.json](versions.json)), and the build checks the versions the binaries load. 5.6 takes the vc11 package of its official builds, tied to OpenSSL 1.0: OpenSSL 1.1.1w, zlib and the libraries that use OpenSSL (curl, libssh2, libpq, OpenLDAP, net-snmp) are rebuilt with Visual C++ 2012 from sources pinned by SHA-256, and the build checks the versions the binaries load |
-| SBOM | each binary zip comes with its CycloneDX SBOM (`.cdx.json`), produced by the official builder (from patch level 2; patch level 2 also had an SPDX copy), for 5.6 by [`sbom56.py`](.github/scripts/sbom56.py) |
+| SBOM | each binary zip comes with its CycloneDX SBOM (`.cdx.json`), produced by the official builder, for 5.6 by [`sbom56.py`](.github/scripts/sbom56.py) |
 | Variants | x64 / x86, TS / NTS |
 
 ABI and CRT are those of the official builds of the branch: existing extension
