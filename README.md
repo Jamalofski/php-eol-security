@@ -43,6 +43,14 @@ PHP 5.6 needs the
 
 ## Known issues
 
+- The thread-safe (TS) builds of 8.0, 7.4, 7.3, 7.2 and 5.6 can crash at startup when
+  `phar.cache_list` is set
+  ([remicollet/php-src-security#53](https://github.com/remicollet/php-src-security/issues/53)).
+  It comes from the GHSA-68fq-fh7h-f8gr backport, in 8.0.30-pl3, 7.4.33-pl3, 7.3.33-pl1,
+  7.2.34-pl1, 5.6.40-pl1 and later: it looks for a `.pubkey` file through a stat cache that
+  these versions only initialize with the first request. Until the next patch levels, leave
+  `phar.cache_list` empty (the default) or use the non-thread-safe (NTS) builds. 8.1 is not
+  affected.
 - A `SoapClient` of 5.6.40-pl1 crashes
   ([php/php-src#25628](https://github.com/php/php-src/issues/25628)) when loading a WSDL
   that imports a schema with a DOCTYPE, such as the W3C XMLDSIG schema. It comes from the
