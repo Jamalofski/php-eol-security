@@ -143,3 +143,7 @@ This product includes PHP software, freely available from
 <http://www.php.net/software/>. PHP is distributed under the PHP License,
 version 3.01. Each zip ships it as `license.txt`, with the licenses of the code PHP
 bundles in `readme-redist-bins.txt`, as the official zips do.
+
+This repository's own scripts, workflows and documents are under the
+[MIT license](LICENSE); the builds stay under the PHP License and the licenses of the
+code they bundle.
