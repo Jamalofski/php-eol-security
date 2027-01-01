@@ -1,15 +1,12 @@
 # One grouped pull request per ecosystem, security fixes grouped too. Dependabot
 # only opens pull requests: merging stays manual and releases stay manual
-# (tags or workflow_dispatch). The cooldown keeps versions younger than three
-# days out, like pnpm's minimumReleaseAge.
+# (tags or workflow_dispatch).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 3
     groups:
       github-actions:
         patterns: ["*"]
